@@ -1,5 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { sanitizeOracleHttpUrl, sanitizeOracleTheoryUrlStrings } from "@/lib/oracleSourceUrls";
+import {
+  sanitizeOracleHttpUrl,
+  sanitizeOracleTheoryUrlStrings,
+  uniqueSourcesByUrl,
+  withStoryAsSource,
+} from "@/lib/oracleSourceUrls";
 import { extractHttpsUrlsFromText, mergeUrlSeeds } from "@/lib/sourceUrlAllowlist";
 import { buildOracleGraph } from "@/lib/server/oracleGraph";
 import { normalizeVerdict } from "@/lib/verdict";
@@ -280,13 +285,11 @@ export async function runOraclePipelineInsert(
       }))
       .filter((source) => source.url && /^https?:\/\//i.test(source.url)) as OracleSource[];
 
-    const mergedSources = [...providedSources, ...inferredSourcesFromNodes].filter(
-      (source, idx, arr) => source?.url && arr.findIndex((s) => s.url === source.url) === idx,
-    );
-    const validSources = mergedSources.filter((source) => /^https?:\/\//i.test(source.url));
-
-    if (validSources.length < 2) {
-      validSources.push({
+    const validSources = withStoryAsSource(
+      uniqueSourcesByUrl([...providedSources, ...inferredSourcesFromNodes]).filter((source) =>
+        /^https?:\/\//i.test(source.url),
+      ),
+      {
         id: "primary-article",
         title: primaryTitle,
         url: primaryUrl,
@@ -294,8 +297,8 @@ export async function runOraclePipelineInsert(
         tier: "B",
         source_type: "media",
         excerpt: primaryExcerpt.slice(0, 240),
-      } satisfies OracleSource);
-    }
+      } satisfies OracleSource,
+    );
 
     if (validSources.length < 2 && !newsId && generatedArticleId) {
       const { data: genRow } = await admin.from("generated_articles").select("sources").eq("id", generatedArticleId).maybeSingle();
@@ -315,10 +318,12 @@ export async function runOraclePipelineInsert(
       }
     }
 
+    const finalSources = uniqueSourcesByUrl(validSources);
+
     const analysisInsertBase = {
       nodes: normalizedNodes,
       edges: normalizedEdges,
-      sources: validSources,
+      sources: finalSources,
       theories: theoriesSanitized,
       conclusion: analysisAfterAllowlist.conclusion,
       verdict: normalizeVerdict(analysisAfterAllowlist.verdict),
@@ -345,8 +350,8 @@ export async function runOraclePipelineInsert(
       return { ok: false, status: 500, error: "oracle_insert_failed", message: insertErr.message };
     }
 
-    if (validSources.length && inserted?.id) {
-      const rowsForDb = validSources.map((source) => ({
+    if (finalSources.length && inserted?.id) {
+      const rowsForDb = finalSources.map((source) => ({
         url: source.url,
         domain: typeof source.domain === "string" && source.domain.trim() ? source.domain.trim() : safeHostname(source.url),
         title: String(source.title || "Source").slice(0, 500),

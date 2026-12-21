@@ -33,3 +33,32 @@ export function sanitizeOracleTheoryUrlStrings(sources: unknown): string[] {
   }
   return out;
 }
+
+/**
+ * One entry per URL, first occurrence kept, order preserved. Exact string match on
+ * purpose: `source_documents.url` is unique by exact value, and one upsert that carries
+ * the same URL twice is refused whole by Postgres ("ON CONFLICT DO UPDATE command cannot
+ * affect row a second time") — so a duplicate does not merely repeat a line on the
+ * board, it drops every source of that analysis from the registry. 688 of the first 982
+ * stored analyses carried one.
+ */
+export function uniqueSourcesByUrl<T extends { url: string }>(sources: T[]): T[] {
+  const seen = new Set<string>();
+  return sources.filter((source) => {
+    if (!source.url || seen.has(source.url)) return false;
+    seen.add(source.url);
+    return true;
+  });
+}
+
+/**
+ * Backs a thinly sourced analysis with the story itself — unless the story is already one
+ * of its sources, which for a news story is the usual case: the model cites the article it
+ * was given. Adding it a second time is how the duplicates above were made, and it also
+ * made a one-source list look like two, so the fallback that adds a generated article's
+ * own research sources never ran.
+ */
+export function withStoryAsSource<T extends { url: string }>(sources: T[], story: T): T[] {
+  if (sources.length >= 2 || sources.some((source) => source.url === story.url)) return sources;
+  return [...sources, story];
+}
