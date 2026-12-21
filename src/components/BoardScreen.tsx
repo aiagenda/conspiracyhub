@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import InvestigationBoard from "@/components/InvestigationBoard";
 import OracleLoadingScreen from "@/components/OracleLoadingScreen";
 import { MOCK_EDGES, MOCK_NODES } from "@/lib/mockData";
@@ -292,16 +292,23 @@ function appendTheoryEdges(edges: Edge[], nodes: Node[]): Edge[] {
 type BoardAccessBlock =
   | { kind: "sign_in" }
   | { kind: "pro_required" }
+  /** No saved analysis yet. A run costs money, so it waits for a person to ask for it. */
+  | { kind: "not_run" }
+  /** The per-visitor or site-wide limit refused the run. Not an error: it says when. */
+  | { kind: "limited"; message: string }
   | { kind: "error"; message: string };
 
 function BoardAccessGate({
   block,
   backHref,
   backLabel,
+  onRun,
 }: {
   block: BoardAccessBlock;
   backHref?: string;
   backLabel?: string;
+  /** Starts a fresh Oracle run; shown only for a board that has none yet. */
+  onRun?: () => void;
 }) {
   const isError = block.kind === "error";
   const title =
@@ -309,13 +316,19 @@ function BoardAccessGate({
       ? "SIGN IN REQUIRED"
       : block.kind === "pro_required"
         ? "PRO SUBSCRIPTION REQUIRED"
-        : "REQUEST FAILED";
+        : block.kind === "not_run"
+          ? "NO INVESTIGATION YET"
+          : block.kind === "limited"
+            ? "INVESTIGATION LIMIT REACHED"
+            : "REQUEST FAILED";
   const body =
     block.kind === "sign_in"
       ? "The investigation board needs your session to load or generate the Oracle graph. Create an account or sign in, then open this article again."
       : block.kind === "pro_required"
         ? "There is no saved Oracle analysis for this story yet. Generating a new board is a PRO feature. Upgrade to run the Oracle, or check back later if someone with PRO has already generated it."
-        : block.message;
+        : block.kind === "not_run"
+          ? "The Oracle has not mapped this story yet. Running it reads the sources, searches the declassified document index and draws the evidence graph. It takes about a minute, and the board is saved for every later reader."
+          : block.message;
 
   const border = isError ? "rgba(255,51,51,0.45)" : "rgba(255,170,0,0.55)";
   const glow = isError ? "rgba(255,51,51,0.08)" : "rgba(255,170,0,0.1)";
@@ -361,7 +374,13 @@ function BoardAccessGate({
             marginBottom: 10,
           }}
         >
-          {isError ? "◈ ERROR" : "⚠ ACCESS WARNING"}
+          {isError
+            ? "◈ ERROR"
+            : block.kind === "not_run"
+              ? "◈ ORACLE"
+              : block.kind === "limited"
+                ? "⚠ LIMIT"
+                : "⚠ ACCESS WARNING"}
         </div>
         <h1
           style={{
@@ -379,6 +398,30 @@ function BoardAccessGate({
         </h1>
         <p style={{ fontSize: 12, color: "#8aaa96", lineHeight: 1.75, margin: "0 0 22px", textAlign: "center" }}>{body}</p>
         <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "stretch" }}>
+          {block.kind === "not_run" && onRun && (
+            <button
+              type="button"
+              onClick={onRun}
+              style={{
+                display: "block",
+                width: "100%",
+                cursor: "pointer",
+                fontFamily: "var(--font-raj), sans-serif",
+                fontSize: 12,
+                fontWeight: 700,
+                letterSpacing: 2,
+                textTransform: "uppercase",
+                padding: "11px 16px",
+                border: "1px solid #00bb66",
+                background: "rgba(0,255,136,0.08)",
+                color: "#00ff88",
+                borderRadius: 4,
+                textAlign: "center",
+              }}
+            >
+              RUN THE INVESTIGATION →
+            </button>
+          )}
           {block.kind === "sign_in" && (
             <Link
               href="/"
@@ -538,25 +581,21 @@ export default function BoardScreen({
 }) {
   const [analysis, setAnalysis] = useState<OracleAnalysis | null>(initialAnalysis);
   const [selected, setSelected] = useState<Node | null>(null);
-  const [loading, setLoading] = useState(!initialAnalysis);
-  const [accessBlock, setAccessBlock] = useState<BoardAccessBlock | null>(null);
+  // Both board pages load the saved analysis on the server and pass it in, so opening a
+  // board makes no request at all. It used to start a fresh Oracle run whenever none was
+  // saved, so every page view could spend money — and on 2026-12-19 a crawler opened
+  // ~287 boards in 18 minutes and emptied the OpenAI credit. Crawlers load pages; they do
+  // not press buttons, so a run now waits for a person to ask for one. If someone else
+  // ran it since this page was rendered, the POST returns their saved board for free.
+  const [loading, setLoading] = useState(false);
+  const [accessBlock, setAccessBlock] = useState<BoardAccessBlock | null>(
+    initialAnalysis ? null : { kind: "not_run" },
+  );
 
-  const fetchOracle = useCallback(async () => {
+  const runOracle = useCallback(async () => {
     try {
       setAccessBlock(null);
       setLoading(true);
-
-      const query =
-        oracleMode === "generated"
-          ? `generatedArticleId=${encodeURIComponent(news.id)}`
-          : `newsId=${encodeURIComponent(news.id)}`;
-
-      const cacheRes = await fetch(`/api/oracle?${query}`);
-      if (cacheRes.ok) {
-        setAnalysis((await cacheRes.json()) as OracleAnalysis);
-        setSelected(null);
-        return;
-      }
 
       const supabase = getSupabaseBrowserClient();
       const {
@@ -590,6 +629,13 @@ export default function BoardScreen({
           setAccessBlock({ kind: "sign_in" });
           return;
         }
+        if (res.status === 429) {
+          setAccessBlock({
+            kind: "limited",
+            message: payload.message ?? "Too many investigations right now. Try again later.",
+          });
+          return;
+        }
         const detail = [payload.message, payload.error].filter(Boolean).join(" — ");
         setAccessBlock({
           kind: "error",
@@ -609,17 +655,19 @@ export default function BoardScreen({
     }
   }, [news.id, oracleMode]);
 
-  useEffect(() => {
-    if (analysis) return;
-    void fetchOracle();
-  }, [analysis, fetchOracle]);
-
   if (loading) {
     return <OracleLoadingScreen />;
   }
 
   if (accessBlock) {
-    return <BoardAccessGate block={accessBlock} backHref={backHref} backLabel={backLabel} />;
+    return (
+      <BoardAccessGate
+        block={accessBlock}
+        backHref={backHref}
+        backLabel={backLabel}
+        onRun={() => void runOracle()}
+      />
+    );
   }
 
   const normalized = ensureCenterNode(sanitizeNodes(analysis?.nodes), news);

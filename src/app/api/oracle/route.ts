@@ -4,6 +4,8 @@ import { isBillingEnabled } from "@/lib/featureFlags";
 import { runOraclePipelineInsert } from "@/lib/server/oraclePipeline";
 import { userHasEffectivePro } from "@/lib/server/requireEffectivePro";
 import { getPostHogClient } from "@/lib/posthog-server";
+import { checkRateLimit } from "@/lib/server/rateLimit";
+import { capFromEnv, reserveDailyRun } from "@/lib/server/aiBudget";
 
 /**
  * The Oracle run is a retrieval stage plus a graph call, and this route had no explicit
@@ -118,6 +120,35 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "upgrade_required" }, { status: 403 });
     }
 
+    // Everything above is free. From here a request spends real money — about $0.03-0.05
+    // per run — and with billing off nothing above stops an anonymous caller, so the run
+    // is limited twice: per visitor, and for the whole site.
+    const limiter = await checkRateLimit(admin, req, {
+      bucket: "oracle_run",
+      limit: 5,
+      windowMinutes: 60,
+    });
+    if (!limiter.allowed) {
+      return NextResponse.json(
+        { error: "rate_limited", message: "That is five new investigations this hour. Try again later." },
+        { status: 429 },
+      );
+    }
+    const budget = await reserveDailyRun(admin, {
+      bucket: "oracle_run_daily",
+      cap: capFromEnv("ORACLE_DAILY_RUN_CAP", 20),
+    });
+    if (!budget.allowed) {
+      return NextResponse.json(
+        {
+          error: "daily_budget",
+          message:
+            "Today's investigation budget is used up. Boards that already exist stay open; new ones can be run again tomorrow.",
+        },
+        { status: 429 },
+      );
+    }
+
     const result = await runOraclePipelineInsert(
       admin,
       subject.newsId ? { newsId: subject.newsId } : { generatedArticleId: subject.generatedArticleId! },
@@ -125,6 +156,7 @@ export async function POST(req: NextRequest) {
     if (!result.ok) {
       return NextResponse.json({ error: result.error, message: result.message }, { status: result.status });
     }
+    await limiter.record();
 
     getPostHogClient().capture({
       distinctId: userId ?? `anon-board:${subject.newsId ?? subject.generatedArticleId}`,

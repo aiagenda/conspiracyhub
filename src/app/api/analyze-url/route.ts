@@ -7,6 +7,7 @@ import { fetchUrlContent } from "@/lib/urlContent";
 import { buildOracleGraph } from "@/lib/server/oracleGraph";
 import { getPostHogClient } from "@/lib/posthog-server";
 import { checkRateLimit, ipHash } from "@/lib/server/rateLimit";
+import { capFromEnv, reserveDailyRun } from "@/lib/server/aiBudget";
 
 /**
  * Fetching the URL (PDF extraction for FOIA and patent documents is the slow case) is now
@@ -54,6 +55,19 @@ export async function POST(req: NextRequest) {
       .maybeSingle();
     // A cached answer costs nothing to serve, so it does not spend the quota.
     if (cached) return NextResponse.json(cached);
+
+    // The per-visitor limit above cannot stop requests spread across many addresses,
+    // which is how the Oracle budget was emptied on 2026-12-19; this caps the site.
+    const budget = await reserveDailyRun(admin, {
+      bucket: "analyze_url_daily",
+      cap: capFromEnv("ANALYZE_URL_DAILY_RUN_CAP", 10),
+    });
+    if (!budget.allowed) {
+      return NextResponse.json(
+        { error: "daily_budget", message: "Today's investigation budget is used up. Try again tomorrow." },
+        { status: 429 },
+      );
+    }
 
     const article = await fetchUrlContent(urlStr);
 
