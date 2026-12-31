@@ -11,7 +11,7 @@ import { getReadIds, READ_ARTICLES_EVENT } from "@/lib/readArticles";
 import { TOPICS } from "@/lib/topics";
 export type FeedNotice = "missing_supabase_env" | "empty_database" | "load_error";
 export type FeedPagination = { page: number; pageSize: number; totalCount: number; totalPages: number };
-export default function FeedScreen({ initialItems, feedNotice, feedPagination, sort = "latest", topic = "", range = "week" }: {
+export default function FeedScreen({ initialItems, feedNotice, feedPagination, sort = "latest", topic = "", range = "all" }: {
   initialItems: NewsItem[]; feedNotice?: FeedNotice; feedPagination?: FeedPagination;
   sort?: "latest" | "priority"; topic?: string; range?: "week" | "all";
 }) {
@@ -25,7 +25,7 @@ export default function FeedScreen({ initialItems, feedNotice, feedPagination, s
     const next = new URLSearchParams();
     if (nextSort !== "latest") next.set("sort", nextSort);
     if (topic) next.set("topic", topic);
-    if (range === "all") next.set("range", "all");
+    if (range === "week") next.set("range", "week");
     if (page > 1) next.set("page", String(page));
     return next.size ? `/?${next}` : "/";
   }
@@ -46,13 +46,13 @@ export default function FeedScreen({ initialItems, feedNotice, feedPagination, s
           <form action="/" method="get" className="desk-feed-filters">
             <input type="hidden" name="sort" value={sort} />
             <label><span className="desk-sr-only">Topic</span><select name="topic" defaultValue={topic} key={`topic-${topic}`} onChange={e => e.currentTarget.form?.requestSubmit()}><option value="">All topics</option>{TOPICS.map(value => <option key={value.slug} value={value.slug}>{value.title}</option>)}</select></label>
-            <label><span className="desk-sr-only">Period</span><select name="range" defaultValue={range} key={`range-${range}`} onChange={e => e.currentTarget.form?.requestSubmit()}><option value="week">Past week</option><option value="all">All dates</option></select></label>
+            <label><span className="desk-sr-only">Period</span><select name="range" defaultValue={range} key={`range-${range}`} onChange={e => e.currentTarget.form?.requestSubmit()}><option value="all">All dates</option><option value="week">Past week</option></select></label>
             <noscript><button type="submit">Filter</button></noscript>
           </form>
           <nav className="desk-sort" aria-label="Sort news"><Link href={pageLink(1, "latest")} aria-current={sort === "latest" ? "true" : undefined}>Latest</Link><Link href={pageLink(1, "priority")} aria-current={sort === "priority" ? "true" : undefined}>Priority</Link></nav>
         </div>
         {sort === "priority" ? <p className="publication-filter-note">AI priority ranks topic relevance. It does not measure truth, risk, or probability.</p> : null}
-        {initialItems.length === 0 ? <div className="publication-empty" role="status"><h2>{feedNotice === "missing_supabase_env" || feedNotice === "load_error" ? "Reporting is temporarily unavailable" : "No stories in this selection"}</h2><p>{feedNotice === "missing_supabase_env" || feedNotice === "load_error" ? "Please try again later. You can still explore our investigations and research resources." : "Try a different topic or expand the period to all reporting."}</p><div className="publication-actions"><Link className="publication-text-link" href="/?range=all">Browse all reporting →</Link><Link className="publication-text-link" href="/blog">Read investigations →</Link></div></div> : null}
+        {initialItems.length === 0 ? <div className="publication-empty" role="status"><h2>{feedNotice === "missing_supabase_env" || feedNotice === "load_error" ? "Reporting is temporarily unavailable" : "No stories in this selection"}</h2><p>{feedNotice === "missing_supabase_env" || feedNotice === "load_error" ? "Please try again later. You can still explore our investigations and research resources." : "Try a different topic or expand the period to all reporting."}</p><div className="publication-actions"><Link className="publication-text-link" href="/">Browse all reporting →</Link><Link className="publication-text-link" href="/blog">Read investigations →</Link></div></div> : null}
         {initialItems.length > 0 ? <div className="intelligence-grid">{initialItems.map((item, index) => <NewsCard key={item.id} item={item} read={readIds.has(item.id)} priority={index < 3} />)}</div> : null}
         {feedPagination && feedPagination.totalPages > 1 ? <nav className="publication-pagination" aria-label="Reporting pages">{feedPagination.page > 1 ? <Link href={pageLink(feedPagination.page - 1)} className="publication-button publication-button-quiet">← Previous</Link> : <span />}<span>Page {feedPagination.page} of {feedPagination.totalPages}</span>{feedPagination.page < feedPagination.totalPages ? <Link href={pageLink(feedPagination.page + 1)} className="publication-button publication-button-quiet">Next →</Link> : <span />}</nav> : null}
       </section>

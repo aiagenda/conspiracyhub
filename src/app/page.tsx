@@ -19,20 +19,20 @@ function filters(sp: Query) {
     page: Number.isSafeInteger(rawPage) && rawPage > 0 ? rawPage : 1,
     sort: single(sp.sort) === "priority" ? "priority" as const : "latest" as const,
     topic: TOPICS.find(t => t.slug === single(sp.topic)),
-    range: single(sp.range) === "all" ? "all" as const : "week" as const,
+    range: single(sp.range) === "week" ? "week" as const : "all" as const,
   };
 }
 function feedUrl(input: ReturnType<typeof filters>, page = input.page) {
   const params = new URLSearchParams();
   if (input.sort === "priority") params.set("sort", input.sort);
   if (input.topic) params.set("topic", input.topic.slug);
-  if (input.range === "all") params.set("range", input.range);
+  if (input.range === "week") params.set("range", input.range);
   if (page > 1) params.set("page", String(page));
   return params.size ? `/?${params}` : "/";
 }
 export async function generateMetadata({ searchParams }: { searchParams?: Promise<Query> }): Promise<Metadata> {
   const input = filters((await searchParams) ?? {});
-  return { alternates: { canonical: `${getSiteUrl()}${feedUrl(input)}` }, ...(input.page > 1 || input.topic || input.sort !== "latest" || input.range !== "week" ? { robots: { index: false, follow: true } } : {}) };
+  return { alternates: { canonical: `${getSiteUrl()}${feedUrl(input)}` }, ...(input.page > 1 || input.topic || input.sort !== "latest" || input.range !== "all" ? { robots: { index: false, follow: true } } : {}) };
 }
 export default async function Home({ searchParams }: { searchParams?: Promise<Query> }) {
   const input = filters((await searchParams) ?? {});
