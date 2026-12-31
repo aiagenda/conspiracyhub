@@ -174,7 +174,7 @@ export default function StormTracker({ initialTab }: { initialTab: Tab }) {
           </div>
 
           {failed ? <p className={styles.problem} role="alert">The storm data could not be loaded{data ? ", so this may be out of date" : ""}. Trying again shortly.</p> : null}
-          {silent.length ? <p className={styles.problem} role="alert">No answer from: {silent.map((f) => f.label).join(", ")}. The list may be incomplete.</p> : null}
+          {silent.length ? <p className={styles.problem} role="alert">No full answer from: {silent.map((f) => f.label).join(", ")}. The list may be incomplete.</p> : null}
 
           <div className={styles.grid2}>
             <div className={styles.left}>
