@@ -10,6 +10,7 @@ The Theorist runs in three separate copies.
 | Database | live content, read-only | live content, read-only | live, read and write |
 | Paid services (OpenAI, Brave, Stripe, X) | whatever your own env file holds | off | on |
 | Email | never sent | never sent | sent |
+| Visitor statistics | not counted | not counted | counted |
 | Scheduled jobs | never run | never run | run |
 | Search engines | not reachable | blocked | allowed |
 
@@ -47,11 +48,16 @@ Staging has no database of its own yet. Its `SUPABASE_SERVICE_KEY` is the public
 key, so row level security gives it exactly what an anonymous reader gets: published
 content, no accounts, no drafts, no scheduler, no writes.
 
+This only holds while every table refuses visitor writes. `tests/database-invariants.sql`
+checks that on every pull request, so a new table or policy that lets visitors write fails
+the build. Writes belong in an API route that uses the service key.
+
 What this means when you test there:
 
 - Reading works: feed, articles, boards, documents, topic pages.
 - The admin console, new Oracle runs, votes and comments do not. Test those locally
   against a throwaway database (`supabase start`, needs Docker).
+- Accounts are the exception: signing up on staging creates a real account.
 
 To give staging its own database later: create the Supabase project, run
 `supabase db push` against it, and change the three `SUPABASE` variables in Vercel's

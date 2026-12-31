@@ -71,4 +71,28 @@ do $$ begin
   end;
 end $$;
 reset role;
+
+-- Visitors read, the server writes. page_views closes one release after the code that
+-- records views with the service key.
+do $$
+declare found text;
+begin
+  select string_agg(tablename || ': ' || policyname, ', ') into found
+  from pg_policies
+  where schemaname = 'public' and cmd <> 'SELECT' and tablename <> 'page_views'
+    and roles && array['public','anon','authenticated']::name[]
+    and coalesce(with_check, qual) = 'true';
+  if found is not null then raise exception 'Visitors can write: %', found; end if;
+
+  select string_agg(relname, ', ') into found
+  from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity;
+  if found is not null then raise exception 'Tables without row level security: %', found; end if;
+
+  select string_agg(oid::regprocedure::text, ', ') into found
+  from pg_proc
+  where pronamespace = 'public'::regnamespace and prosecdef and prorettype <> 'trigger'::regtype
+    and has_function_privilege('anon', oid, 'execute');
+  if found is not null then raise exception 'Visitors can call functions that run with owner rights: %', found; end if;
+  raise notice 'Visitor writes, row level security and owner-rights functions passed.';
+end $$;
 rollback;
