@@ -135,22 +135,29 @@ export function parseReports(csv: string, date: string): TornadoReport[] {
   });
 }
 
-async function loadReports(now: number): Promise<TornadoReport[]> {
+async function loadReports(now: number): Promise<{ reports: TornadoReport[]; missingDays: number }> {
   const days = Array.from({ length: STORM_DAYS }, (_, i) => day(now - 12 * HOUR - i * DAY));
   const files = await Promise.allSettled(days.map(async (date, i) =>
     // Ratings are added in the days after, so older files change too, only less often.
     parseReports(await (await get(`https://www.spc.noaa.gov/climo/reports/${date.slice(2).replaceAll("-", "")}_rpts_torn.csv`, i < 2 ? 900 : 21_600)).text(), date)));
   if (files.every((file) => file.status === "rejected")) throw new Error("no report file answered");
-  return files.flatMap((file) => (file.status === "fulfilled" ? file.value : []));
+  return {
+    reports: files.flatMap((file) => (file.status === "fulfilled" ? file.value : [])),
+    missingDays: files.filter((file) => file.status === "rejected").length,
+  };
 }
 
 export async function loadStorms(now = Date.now()): Promise<StormsPayload> {
+  let missingDays = 0;
   const [cyclones, center, alerts, reports] = await Promise.allSettled([
     loadCyclones(now),
     get("https://www.nhc.noaa.gov/CurrentStorms.json", 900).then(async (res) => ((await res.json()) as { activeStorms: Json[] }).activeStorms),
     get("https://api.weather.gov/alerts/active?event=Tornado%20Warning,Tornado%20Watch", 60)
       .then(async (res) => ((await res.json()) as { features: Feature[] }).features.map(parseAlert)),
-    loadReports(now),
+    loadReports(now).then((result) => {
+      missingDays = result.missingDays;
+      return result.reports;
+    }),
   ]);
   const feed = (id: string, label: string, result: PromiseSettledResult<unknown[]>) => {
     if (result.status === "rejected") console.warn(`[storms] ${id}:`, result.reason instanceof Error ? result.reason.message : result.reason);
@@ -166,7 +173,8 @@ export async function loadStorms(now = Date.now()): Promise<StormsPayload> {
       feed("gdacs", `GDACS cyclones, ${STORM_DAYS} days`, cyclones),
       feed("nhc", "NHC active storms", center),
       feed("nws", "NWS tornado alerts", alerts),
-      feed("spc", `SPC tornado reports, ${STORM_DAYS} days`, reports),
+      // A missing day must not read as a day without tornadoes.
+      ((spc) => ({ ...spc, ok: spc.ok && missingDays === 0 }))(feed("spc", `SPC tornado reports, ${STORM_DAYS} days`, reports)),
     ],
     generated_at: new Date(now).toISOString(),
   };

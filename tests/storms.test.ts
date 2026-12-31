@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cycloneLabel } from '../src/lib/storms';
-import { mergeHurricaneCenter, parseAlert, parseCyclone, parseReports, parseTrack } from '../src/lib/server/stormFeeds';
+import { loadStorms, mergeHurricaneCenter, parseAlert, parseCyclone, parseReports, parseTrack } from '../src/lib/server/stormFeeds';
 
 const gdacs = { geometry: { type: 'Point', coordinates: [-58, 17] }, properties: { eventid: 7, name: 'Tropical Cyclone GERT-23', iscurrent: 'true', fromdate: '2023-08-19T15:00:00', todate: '2023-08-22T03:00:00', alertlevel: 'Green', country: '', severitydata: { severity: 120.4 }, url: { report: 'https://gdacs.test/7' } } };
 // From the hurricane center's published sample file.
@@ -29,3 +29,18 @@ test('alerts tell warning from watch and mark an emergency', () => {
   assert.deepEqual([alert.kind, alert.detection, alert.emergency, alert.endsAt], ['warning', 'Observed', true, '2026-04-27T17:30:00.000Z']);
 });
 test('the wind scale starts hurricane strength at 119 km/h', () => assert.deepEqual([60, 118, 120, 260].map(cycloneLabel), ['Tropical depression', 'Tropical storm', 'Category 1', 'Category 5']));
+test('a missing report day marks the feed incomplete but keeps the other days', async (t) => {
+  const now = Date.parse('2026-04-28T18:00:00Z');
+  let broken = '260420';
+  t.mock.method(globalThis, 'fetch', async (input: string) => {
+    if (input.includes('_rpts_torn.csv')) {
+      if (broken && input.includes(broken)) return new Response('', { status: 503 });
+      return new Response(`Time,F_Scale,Location,County,State,Lat,Lon,Comments\n${input.includes('260427') ? '1841,UNK,Marine,Madison,IL,38.76,-89.8,Seen\n' : ''}`);
+    }
+    return Response.json({ features: [], activeStorms: [] });
+  });
+  const spc = async () => { const p = await loadStorms(now); return [p.reports.length, p.feeds.find((f) => f.id === 'spc')?.ok]; };
+  assert.deepEqual(await spc(), [1, false]);
+  broken = '';
+  assert.deepEqual(await spc(), [1, true]);
+});
