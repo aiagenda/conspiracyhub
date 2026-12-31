@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
-import { runScraper } from "@/app/api/scraper/route";
+import { buildAttention, type AttentionInput } from "@/lib/adminAttention";
+import { runNewsIngest } from "@/lib/server/newsRun";
 import { runUapScrape } from "@/app/api/uap-sightings/route";
 import { runUapFullScrape } from "@/lib/server/uapIngest";
 import {
@@ -51,7 +52,7 @@ async function runNewsScraper(): Promise<{ ok: boolean; status: number; payload:
   const openAiKey = process.env.OPENAI_API_KEY;
   if (!openAiKey) return { ok: false, status: 500, payload: { error: "OPENAI_API_KEY missing" } };
   try {
-    const payload = await runScraper(openAiKey);
+    const payload = await runNewsIngest(openAiKey);
     return { ok: true, status: 200, payload };
   } catch (e) {
     return { ok: false, status: 500, payload: { error: e instanceof Error ? e.message : String(e) } };
@@ -76,16 +77,17 @@ async function runUapScraper(config: Record<string, unknown> | null): Promise<{ 
   }
 }
 
-/** Idempotent — keeps five daily ingest jobs present, enabled, and configured for 09:00 UTC tick. */
+/**
+ * Create the daily ingest jobs that are missing. An existing row is left alone: this used to
+ * write the defaults over it on every tick, so a job switched off in the console came back on.
+ */
 export async function ensureDailyIngestJobs() {
-  const db = admin();
-  for (const job of DAILY_INGEST_JOBS) {
-    const { error } = await db.from("scraper_jobs").upsert({ ...job }, { onConflict: "job_key" });
-    if (error) console.warn(`[scraper] ensure daily ingest ${job.job_key}:`, error.message);
-  }
+  const { error } = await admin().from("scraper_jobs")
+    .upsert([...DAILY_INGEST_JOBS], { onConflict: "job_key", ignoreDuplicates: true });
+  if (error) console.warn("[scraper] ensure daily ingest jobs:", error.message);
 }
 
-/** Manual run of one Admin → Automation ingest job (07:00 UTC automation + tick fallback). */
+/** Manual run of one daily ingest job, for the scripts and the scheduler endpoints. */
 export async function runDailyIngestJobByKey(jobKey: string) {
   if (!isDailyIngestJobKey(jobKey)) {
     throw new Error(`job_key must be one of the five daily ingest jobs: ${jobKey}`);
@@ -104,9 +106,14 @@ export async function runDailyIngestJobByKey(jobKey: string) {
   return { job_key: jobKey, name: job.name, result };
 }
 
+/** Having nothing to write about is a quiet day, not a fault to retry and report. */
+const NOTHING_TO_WRITE = new Set(["no_qualifying_articles", "no_actionable_search_query"]);
+
 async function runArticleWriter(config: Record<string, unknown> | null): Promise<{ ok: boolean; status: number; payload: unknown }> {
   const mode = (config?.mode as string) ?? "news_jacking";
   const { status, payload } = await runGenerateArticleCore(mode);
+  const reason = (payload as { error?: unknown } | null)?.error;
+  if (typeof reason === "string" && NOTHING_TO_WRITE.has(reason)) return { ok: true, status: 200, payload: { nothing_to_write: reason } };
   const ok =
     status >= 200 &&
     status < 300 &&
@@ -126,8 +133,7 @@ async function runSearchConsoleScraper(): Promise<{ ok: boolean; status: number;
 }
 
 async function runOutbreakScraper(): Promise<{ ok: boolean; status: number; payload: unknown }> {
-  const { ok, status, payload } = await runOutbreakRefresh({ skipCache: true });
-  return { ok, status, payload };
+  return runOutbreakRefresh();
 }
 
 async function runInsiderRadarScraper(): Promise<{ ok: boolean; status: number; payload: unknown }> {
@@ -231,8 +237,22 @@ export async function getSchedulerSnapshot() {
     list.push(run as Record<string, unknown>);
     grouped.set(String(run.job_id), list);
   }
-  return { jobs: jobList.map((job) => ({ ...job,
+  const withRuns = jobList.map((job) => ({ ...job,
     runs: (grouped.get(job.id) ?? []).slice(0, 10),
     last_run: (grouped.get(job.id) ?? [])[0] ?? null,
-  })) };
+  }));
+  const [providers, newest] = await Promise.all([
+    db.from("provider_status").select("provider,ok,message,changed_at"),
+    db.from("news_items").select("published_at").eq("rewrite_status", "ready")
+      .order("published_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  if (providers.error || newest.error) throw new Error((providers.error ?? newest.error)!.message);
+  return {
+    jobs: withRuns,
+    attention: buildAttention({
+      jobs: withRuns as AttentionInput["jobs"],
+      providers: providers.data ?? [],
+      newestStoryAt: newest.data?.published_at ?? null,
+    }),
+  };
 }

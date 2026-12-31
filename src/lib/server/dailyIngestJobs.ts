@@ -1,4 +1,4 @@
-/** Five ingest jobs refreshed daily (07:00 UTC automation + 09:00 UTC Vercel tick). */
+/** Five ingest jobs refreshed daily by the hourly Vercel tick. */
 export const DAILY_INGEST_JOB_KEYS = [
   "news_main",
   "uap_nuforc",

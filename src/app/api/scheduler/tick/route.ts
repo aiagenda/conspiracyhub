@@ -7,7 +7,7 @@ import {
   runDailyIngestJobByKey,
 } from "@/lib/server/scraperScheduler";
 import { isDailyIngestJobKey } from "@/lib/server/dailyIngestJobs";
-import { scheduleDueAt } from "@/lib/server/schedulerTiming";
+import { runDueJobs, scheduleDueAt } from "@/lib/server/schedulerTiming";
 import { expireExpiredProTrials } from "@/lib/server/proTrial";
 
 export const maxDuration = 300;
@@ -51,17 +51,15 @@ async function runTick() {
   const due = candidates.filter(({ job, dueAt }) => dueAt <= now &&
     (!job.lease_expires_at || Date.parse(job.lease_expires_at) <= now.getTime()))
     .sort((a, b) => a.dueAt.getTime() - b.dueAt.getTime());
-  // At most two concurrent workers share the tick’s 300-second request budget.
-  // Remaining overdue jobs stay durable and are picked up on a later tick.
-  const results = await Promise.all(due.slice(0, 2).map(async ({ job, dueAt }) => ({
+  const { results, deferred } = await runDueJobs(due, async ({ job, dueAt }) => ({
     job_id: job.id, job_key: job.job_key, name: job.name,
     ...await executeJob(job, "cron", dueAt),
-  })));
+  }));
 
   return {
     tick_at: now.toISOString(),
     due_count: due.length,
-    deferred_count: Math.max(0, due.length - 2),
+    deferred_count: deferred,
     pro_trials_expired: trialExpired,
     results,
   };

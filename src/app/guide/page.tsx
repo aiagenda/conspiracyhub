@@ -93,7 +93,7 @@ export default function GuidePage() {
 
           {/* FEED */}
           <Section icon="◈" title="Main Feed" color="#00ff88">
-            <Note>Homepage collects articles from Guardian API, Google News, Reddit and FOIA databases. GPT-4o assigns a priority score (0–100). Only articles scoring 80+ are shown in the main stream. High-score items get an SEO rewrite on ingest (550–900 words) with source attribution on the article page.</Note>
+            <Note>Homepage collects articles from the Guardian API and investigative, security and government RSS feeds. GPT-4o assigns a priority score (0–100). Only articles scoring 80+ are shown in the main stream. High-score items get an SEO rewrite on ingest (550–900 words) with source attribution on the article page.</Note>
             <Sub>Highest impact signal</Sub>
             <Note>At the top of page 1, the hero card highlights the <strong style={{ color: "#c8e8d0" }}>highest priority score</strong> from the last 7 days — not a separate editorial pick. The percentage matches the same AI score used on news cards.</Note>
             <Sub>Pagination &amp; access</Sub>

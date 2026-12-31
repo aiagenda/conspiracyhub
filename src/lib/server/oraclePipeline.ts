@@ -7,6 +7,7 @@ import {
 } from "@/lib/oracleSourceUrls";
 import { extractHttpsUrlsFromText, mergeUrlSeeds } from "@/lib/sourceUrlAllowlist";
 import { buildOracleGraph } from "@/lib/server/oracleGraph";
+import { AI_PAUSED, ProviderRefusedError } from "@/lib/server/providerStatus";
 import { normalizeVerdict } from "@/lib/verdict";
 import { buildBraveQuery } from "@/lib/braveNodeQuery";
 import { fetchArticleRelatedCoverage } from "@/lib/server/relatedCoverage";
@@ -389,6 +390,7 @@ export async function runOraclePipelineInsert(
     if (err instanceof Error && err.message === "oracle_no_theories") {
       return { ok: false, status: 422, error: "oracle_no_theories", message: "Model returned no usable theories." };
     }
+    if (err instanceof ProviderRefusedError) return { ok: false, status: 503, ...AI_PAUSED };
     console.error("[oraclePipeline]", err);
     const message = err instanceof Error ? err.message : String(err);
     return { ok: false, status: 500, error: "oracle_failed", message };
