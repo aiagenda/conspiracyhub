@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { href: "/uap", label: "UAP Files", tone: "blue" },
   { href: "/outbreaks", label: "Outbreaks", tone: "red" },
   { href: "/seismic", label: "Seismic", tone: "orange" },
+  { href: "/storms", label: "Storms", tone: "blue" },
   { href: "/insider-radar", label: "Insider Radar", tone: "amber" },
   { href: "/blog", label: "Analysis", tone: "purple" },
   { href: "/ai", label: "AI & Tech", tone: "cyan" },

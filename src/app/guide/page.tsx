@@ -77,6 +77,7 @@ export default function GuidePage() {
             <Row label="UAP FILES" color="#8aa6ff">Dedicated UAP database <code style={{ color: "#3a5040" }}>/uap</code>.</Row>
             <Row label="OUTBREAKS" color="#ff3333">Health alerts <code style={{ color: "#3a5040" }}>/outbreaks</code>.</Row>
             <Row label="SEISMIC" color="#ff8844">Live earthquake monitor <code style={{ color: "#3a5040" }}>/seismic</code> — USGS + EMSC.</Row>
+            <Row label="STORMS" color="#5ab4ff">Hurricanes worldwide and US tornadoes <code style={{ color: "#3a5040" }}>/storms</code> — GDACS + NOAA.</Row>
             <Row label="INSIDER RADAR" color="#ffaa00">Live insider feed <code style={{ color: "#3a5040" }}>/insider-radar</code> — UAP researchers, whistleblowers, journalists, Congress (see section below).</Row>
             <Row label="ANALYSIS" color="#c94dff">Investigation <strong style={{ color: "#c8e8d0" }}>Reports</strong> index <code style={{ color: "#3a5040" }}>/blog</code> — long-form published reports (not the Oracle engine).</Row>
             <Row label="SEARCH" color="#5a8068">Full-text + URL tools <code style={{ color: "#3a5040" }}>/search</code>.</Row>
