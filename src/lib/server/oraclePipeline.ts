@@ -6,13 +6,12 @@ import {
   withStoryAsSource,
 } from "@/lib/oracleSourceUrls";
 import { extractHttpsUrlsFromText, mergeUrlSeeds } from "@/lib/sourceUrlAllowlist";
-import { buildOracleGraph } from "@/lib/server/oracleGraph";
+import { attachSources, readSourcePages } from "@/lib/server/boardSources";
+import { gatherOracleEvidence } from "@/lib/server/oracleEvidence";
+import { drawOracleGraph } from "@/lib/server/oracleGraph";
 import { AI_PAUSED, ProviderRefusedError } from "@/lib/server/providerStatus";
 import { normalizeVerdict } from "@/lib/verdict";
-import { buildBraveQuery } from "@/lib/braveNodeQuery";
-import { fetchArticleRelatedCoverage } from "@/lib/server/relatedCoverage";
 import { correctNodeType } from "@/lib/nodeTypeCorrection";
-import { searchBrave } from "@/lib/braveSearch";
 import type { Edge, Node, OracleSource } from "@/types";
 
 function siteBase(): string {
@@ -56,7 +55,7 @@ export type OraclePipelineResult =
   | { ok: false; status: number; error: string; message?: string };
 
 /**
- * Full Oracle run: OpenAI → allowlist → Brave enrichment → insert `oracle_analyses`.
+ * Full Oracle run: evidence → graph → allowlist → opened sources → insert `oracle_analyses`.
  * Caller handles cache / PRO / admin checks.
  */
 export async function runOraclePipelineInsert(
@@ -118,13 +117,17 @@ export async function runOraclePipelineInsert(
     : mergeUrlSeeds([primaryUrl], urlsFromGeneratedSources(generatedArticleSources), extractHttpsUrlsFromText(articleLine));
 
   try {
-    const { analysis: analysisAfterAllowlist, evidence } = await buildOracleGraph({
-      apiKey: process.env.OPENAI_API_KEY!,
-      title: primaryTitle,
-      articleLine,
-      seedUrls: oracleSeeds,
-      maxTokens: 8192,
-    });
+    const apiKey = process.env.OPENAI_API_KEY!;
+    const evidence = await gatherOracleEvidence({ apiKey, title: primaryTitle, articleLine, seedUrls: oracleSeeds });
+    const search = {
+      topicHits: evidence.topicHits,
+      byName: evidence.entityHits.map(({ entity, results }) => ({ name: entity.name, results })),
+    };
+    // The pages open while the model draws, so this adds no waiting time.
+    const [{ analysis: analysisAfterAllowlist }, pages] = await Promise.all([
+      drawOracleGraph({ apiKey, articleLine, seedUrls: oracleSeeds, evidence, maxTokens: 8192 }),
+      readSourcePages(search),
+    ]);
     console.log(
       `[oracle] ${primaryTitle.slice(0, 60)}: ${evidence.entities.length} entities, ` +
         `${evidence.findings.length} source bodies, ${evidence.documents.length} documents, ` +
@@ -219,49 +222,9 @@ export async function runOraclePipelineInsert(
       });
     }
 
-    const topicKeywords = primaryTitle.slice(0, 55);
-
-    // ── Brave enrichment: gráf nodes[] ────────────────────────────────────
-    await Promise.all(
-      normalizedNodes.map(async (node) => {
-        const nodeTitle = node.detail?.title || node.label;
-        // The center article node = the whole topic → pull broad multi-source/forum coverage.
-        const braveResults =
-          node.type === "article"
-            ? await fetchArticleRelatedCoverage(nodeTitle, topicKeywords, { excludeUrl: primaryUrl })
-            : await searchBrave(buildBraveQuery(node.type, nodeTitle, topicKeywords), 8);
-        if (!braveResults.length) return;
-        const existingSources: string[] = Array.isArray(node.detail?.theory_sources)
-          ? (node.detail.theory_sources as string[])
-          : [];
-        const existingUrls = new Set(existingSources.filter((s) => /^https?:\/\//i.test(s)));
-        const newUrls = braveResults.map((r) => r.url).filter((u) => !existingUrls.has(u));
-        const braveStructured = braveResults
-          .filter((r) => !existingUrls.has(r.url))
-          .map((r) => ({ title: r.title, url: r.url, description: r.description }));
-        node.detail = {
-          ...node.detail,
-          theory_sources: node.type === "theory" ? [...existingSources, ...newUrls] : existingSources,
-          brave_sources: braveStructured,
-        };
-      }),
-    );
-
-    // ── Brave enrichment: theories[] (conspiracy hypothesis nodes) ────────
-    await Promise.all(
-      theoriesSanitized.map(async (theory) => {
-        const query = buildBraveQuery("theory", theory.name, topicKeywords);
-        const braveResults = await searchBrave(query, 6);
-        if (!braveResults.length) return;
-        const existingUrls = new Set((theory.sources ?? []).filter((s) => /^https?:\/\//i.test(s)));
-        const braveStructured = braveResults
-          .filter((r) => !existingUrls.has(r.url))
-          .map((r) => ({ title: r.title, url: r.url, description: r.description }));
-        if (braveStructured.length) {
-          (theory as import("@/types").OracleTheory).brave_sources = braveStructured;
-        }
-      }),
-    );
+    // The board shows what the evidence search found. It used to search again for every node
+    // and theory, which doubled the use of the monthly quota.
+    const board = attachSources({ nodes: normalizedNodes, theories: theoriesSanitized }, search, pages, primaryUrl);
 
     const inferredSourcesFromNodes: OracleSource[] = normalizedNodes
       .map((node, index) => {
@@ -322,10 +285,10 @@ export async function runOraclePipelineInsert(
     const finalSources = uniqueSourcesByUrl(validSources);
 
     const analysisInsertBase = {
-      nodes: normalizedNodes,
+      nodes: board.nodes,
       edges: normalizedEdges,
       sources: finalSources,
-      theories: theoriesSanitized,
+      theories: board.theories,
       conclusion: analysisAfterAllowlist.conclusion,
       verdict: normalizeVerdict(analysisAfterAllowlist.verdict),
     };
