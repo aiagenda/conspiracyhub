@@ -2,7 +2,7 @@ import { callOpenAIJSON, FAST_MODEL } from "@/lib/openai";
 import { SYSTEM_ORACLE_ENTITIES } from "@/lib/prompts";
 import { searchBrave, type BraveResult } from "@/lib/braveSearch";
 import { buildBraveQuery } from "@/lib/braveNodeQuery";
-import { researchTopic, type ResearchFinding } from "@/lib/server/articleResearch";
+import { readFindings, searchTopic, type ResearchFinding } from "@/lib/server/articleResearch";
 import { ProviderRefusedError } from "@/lib/server/providerStatus";
 import { searchReferenceDocumentsByKeywords, type ReferenceDocumentHit } from "@/lib/server/referenceDocuments";
 import type { NodeType } from "@/types";
@@ -19,6 +19,8 @@ export type OracleEvidence = {
   topic: string;
   /** Source bodies actually retrieved and read, as the article writer gets them. */
   findings: ResearchFinding[];
+  /** Search results on the story as a whole. Like entityHits: to work with, never to store. */
+  topicHits: BraveResult[];
   entityHits: Array<{ entity: OracleEntity; results: BraveResult[] }>;
   documents: ReferenceDocumentHit[];
   /** Every URL the model may now cite, on top of the caller's own seeds. */
@@ -32,7 +34,8 @@ export type OracleEvidence = {
  *  bodies would roughly double the prompt. */
 const FINDING_CHARS = 4200;
 const MAX_ENTITIES = 8;
-const HITS_PER_ENTITY = 5;
+/** A search costs the same for 10 results as for 5; the board looks through all of them. */
+const HITS_PER_ENTITY = 10;
 
 function cleanLine(value: unknown, max: number): string {
   return typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
@@ -165,18 +168,20 @@ export async function gatherOracleEvidence(params: {
 }): Promise<OracleEvidence> {
   const { apiKey, title, articleLine, seedUrls, freshness = null } = params;
 
-  const { entities, keywords, topic } = await extractEntities(apiKey, title, articleLine);
-  const searchTopic = topic || cleanLine(title, 120);
+  const { entities, keywords, topic: extractedTopic } = await extractEntities(apiKey, title, articleLine);
+  const topic = extractedTopic || cleanLine(title, 120);
 
-  const [findings, entityHits, documents] = await Promise.all([
-    researchTopic(searchTopic, freshness, "investigation", seedUrls).catch((error) => {
-      console.warn("[oracleEvidence] topic research skipped:", error instanceof Error ? error.message : error);
-      return [] as ResearchFinding[];
-    }),
+  const [{ topicHits, findings }, entityHits, documents] = await Promise.all([
+    searchTopic(topic, freshness)
+      .then(async (hits) => ({ topicHits: hits, findings: await readFindings(hits, seedUrls) }))
+      .catch((error) => {
+        console.warn("[oracleEvidence] topic research skipped:", error instanceof Error ? error.message : error);
+        return { topicHits: [] as BraveResult[], findings: [] as ResearchFinding[] };
+      }),
     Promise.all(
       entities.map(async (entity) => ({
         entity,
-        results: await searchBrave(buildBraveQuery(entity.type, entity.name, searchTopic), HITS_PER_ENTITY, 0, freshness),
+        results: await searchBrave(buildBraveQuery(entity.type, entity.name, topic), HITS_PER_ENTITY, 0, freshness),
       })),
     ).catch(() => [] as Array<{ entity: OracleEntity; results: BraveResult[] }>),
     searchReferenceDocumentsByKeywords(keywords.length ? keywords : entities.map((e) => e.name)).catch((error) => {
@@ -185,7 +190,7 @@ export async function gatherOracleEvidence(params: {
     }),
   ]);
 
-  const core = { entities, keywords, topic: searchTopic, findings, entityHits, documents };
+  const core = { entities, keywords, topic, findings, topicHits, entityHits, documents };
   const allowUrls = [
     ...findings.map((f) => f.url),
     ...entityHits.flatMap((hit) => hit.results.slice(0, 4).map((r) => r.url)),

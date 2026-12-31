@@ -26,20 +26,27 @@ export type OracleGraphResult = {
  * `applyToOracleAnalysis` strips it, which is exactly why 71% of the stored analyses have
  * no entity-to-entity link at all.
  */
-export async function buildOracleGraph(params: {
-  apiKey: string;
+export async function buildOracleGraph(params: GraphParams & {
   /** Story title, used as the search topic when entity extraction returns none. */
   title: string;
+  freshness?: "pd" | "pw" | "pm" | "py" | null;
+}): Promise<OracleGraphResult> {
+  const { apiKey, title, articleLine, seedUrls, freshness = null } = params;
+  return drawOracleGraph({ ...params, evidence: await gatherOracleEvidence({ apiKey, title, articleLine, seedUrls, freshness }) });
+}
+
+type GraphParams = {
+  apiKey: string;
   /** The article block the model analyses (title, summary/body, URL). */
   articleLine: string;
   seedUrls: string[];
   maxTokens?: number;
   maxAttempts?: number;
-  freshness?: "pd" | "pw" | "pm" | "py" | null;
-}): Promise<OracleGraphResult> {
-  const { apiKey, title, articleLine, seedUrls, maxTokens = 8192, maxAttempts = 4, freshness = null } = params;
+};
 
-  const evidence = await gatherOracleEvidence({ apiKey, title, articleLine, seedUrls, freshness });
+/** The second half on its own, for a caller that has other use for the evidence meanwhile. */
+export async function drawOracleGraph(params: GraphParams & { evidence: OracleEvidence }): Promise<OracleGraphResult> {
+  const { apiKey, articleLine, seedUrls, evidence, maxTokens = 8192, maxAttempts = 4 } = params;
 
   const allow = createSourceUrlAllowlist(mergeUrlSeeds(seedUrls, evidence.allowUrls));
   const user = articleLine + evidence.promptBlock + allow.promptBlock;

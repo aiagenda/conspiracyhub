@@ -4,7 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 
 import { buildBraveQuery } from "@/lib/braveNodeQuery";
 import { searchBrave } from "@/lib/braveSearch";
-import { fetchArticleRelatedCoverage } from "@/lib/server/relatedCoverage";
+import { searchTopic } from "@/lib/server/articleResearch";
+import { attachSources, readSourcePages } from "@/lib/server/boardSources";
 import type { Node, OracleTheory } from "@/types";
 
 export const maxDuration = 120;
@@ -20,7 +21,7 @@ function getAdminClient() {
  * POST `{ newsId? } | { generatedArticleId? }`
  *
  * Refreshes brave_sources on an existing oracle_analyses row WITHOUT re-running OpenAI.
- * Loads the nodes JSONB, calls Brave per node, patches nodes back → single DB UPDATE.
+ * Loads the nodes JSONB, searches once per name, opens the pages found → single DB UPDATE.
  * Admin-only.
  */
 export async function POST(req: NextRequest) {
@@ -83,43 +84,23 @@ export async function POST(req: NextRequest) {
     const nodes: Node[] = Array.isArray(analysisRow.nodes) ? (analysisRow.nodes as Node[]) : [];
     const theories: OracleTheory[] = Array.isArray(analysisRow.theories) ? (analysisRow.theories as OracleTheory[]) : [];
 
-    let enriched = 0;
-
-    // ── Brave enrichment: gráf nodes[] ────────────────────────────────────
-    await Promise.all(
-      nodes.map(async (node) => {
-        const nodeTitle = node.detail?.title || node.label;
-        const results =
-          node.type === "article"
-            ? await fetchArticleRelatedCoverage(nodeTitle, topicKeywords, { excludeUrl: primaryUrl || undefined })
-            : await searchBrave(buildBraveQuery(node.type, nodeTitle, topicKeywords), 8);
-        if (!results.length) return;
-        const braveStructured = results.map((r) => ({ title: r.title, url: r.url, description: r.description }));
-        node.detail = { ...node.detail, brave_sources: braveStructured };
-        enriched += 1;
-      }),
-    );
-
-    // ── Brave enrichment: theories[] (conspiracy hypothesis cards) ────────
-    let theoriesEnriched = 0;
-    await Promise.all(
-      theories.map(async (theory) => {
-        const query = buildBraveQuery("theory", theory.name, topicKeywords);
-        const results = await searchBrave(query, 6);
-        if (!results.length) return;
-        const existingUrls = new Set((theory.sources ?? []).filter((s) => /^https?:\/\//i.test(s)));
-        const braveStructured = results
-          .filter((r) => !existingUrls.has(r.url))
-          .map((r) => ({ title: r.title, url: r.url, description: r.description }));
-        if (braveStructured.length) {
-          theory.brave_sources = braveStructured;
-          theoriesEnriched += 1;
-        }
-      }),
-    );
-
-    const updatePatch: Record<string, unknown> = { nodes };
-    if (theoriesEnriched > 0) updatePatch.theories = theories;
+    const names = nodes.filter((node) => node.type !== "article" && node.type !== "theory").slice(0, 8);
+    const [topicHits, byName] = await Promise.all([
+      searchTopic(topicTitle),
+      Promise.all(names.map(async (node) => {
+        const name = node.detail?.title || node.label;
+        return { name, results: await searchBrave(buildBraveQuery(node.type, name, topicKeywords), 10, 0, null) };
+      })),
+    ]);
+    const search = { topicHits, byName };
+    const pages = await readSourcePages(search);
+    if (!pages.size) {
+      return NextResponse.json({ error: "no_sources", message: "The search found no page that opens. The board was left as it was." }, { status: 502 });
+    }
+    const board = attachSources({ nodes, theories }, search, pages, primaryUrl);
+    const enriched = board.nodes.filter((node, i) => node !== nodes[i]).length;
+    const theoriesEnriched = board.theories.filter((theory, i) => theory !== theories[i]).length;
+    const updatePatch = { nodes: board.nodes, ...(theoriesEnriched ? { theories: board.theories } : {}) };
 
     const { error: upErr } = await admin
       .from("oracle_analyses")
