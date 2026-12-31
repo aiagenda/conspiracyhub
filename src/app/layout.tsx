@@ -4,7 +4,9 @@ import "./globals.css";
 import "./publication.css";
 import "./intelligence-reader.css";
 import "./intelligence-desk.css";
+import { deploymentStage } from "@/lib/deployment";
 import { getSiteUrl } from "@/lib/siteUrl";
+import EnvironmentBanner from "@/components/EnvironmentBanner";
 import SiteFooter from "@/components/SiteFooter";
 import PageTracker from "@/components/PageTracker";
 import SendFeedbackWidget from "@/components/SendFeedbackWidget";
@@ -31,6 +33,8 @@ const mono = Share_Tech_Mono({
 });
 
 const SITE_URL = getSiteUrl();
+// Search engines may only ever index the live site.
+const INDEXABLE = deploymentStage() === "live";
 
 const OG_DESCRIPTION =
   "News, analysis and public records on technology, surveillance, institutional power and unexplained events. Explore the story and inspect the evidence.";
@@ -58,11 +62,11 @@ export const metadata: Metadata = {
   creator: "The Theorist",
   publisher: "The Theorist",
   robots: {
-    index: true,
-    follow: true,
+    index: INDEXABLE,
+    follow: INDEXABLE,
     googleBot: {
-      index: true,
-      follow: true,
+      index: INDEXABLE,
+      follow: INDEXABLE,
       "max-image-preview": "large",
       "max-snippet": -1,
       "max-video-preview": -1,
@@ -107,6 +111,7 @@ export default function RootLayout({
         </main>
         <SendFeedbackWidget />
         <SiteFooter />
+        <EnvironmentBanner />
       </body>
     </html>
   );

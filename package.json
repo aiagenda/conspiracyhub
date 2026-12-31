@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint --pass-on-unpruned-suppressions",
     "brag:render": "tsx scripts/brag-render.ts",
     "rewrite:news": "npx tsx scripts/rewrite-news-pending.ts",
     "test": "node --import ./tests/register.mjs --test tests/*.test.ts",

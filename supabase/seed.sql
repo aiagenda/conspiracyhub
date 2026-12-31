@@ -7,13 +7,15 @@
 -- The SQL migrations create tables but never GRANT privileges to the PostgREST
 -- roles. Hosted Supabase grants these automatically; the local CLI does not, so
 -- without this block the anon/service_role API returns "permission denied".
+-- Functions are granted to the server only: the migrations open the few that visitors may
+-- call and close the rest, and this file must not undo that.
 grant usage on schema public to anon, authenticated, service_role;
 grant all on all tables in schema public to anon, authenticated, service_role;
 grant all on all sequences in schema public to anon, authenticated, service_role;
-grant all on all functions in schema public to anon, authenticated, service_role;
+grant all on all functions in schema public to service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to service_role;
 
 -- ── Demo feed rows ───────────────────────────────────────────────────────────
 insert into news_items (guardian_id, title, summary, url, image, published_at, section, score, angle) values

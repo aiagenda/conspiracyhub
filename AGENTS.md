@@ -4,15 +4,30 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
+## Branches and environments (read before pushing)
+
+`main` is **staging**. `production` is the **live site**, www.the-theorist.com.
+
+- Work on a branch and open a pull request into `main`. Merging updates staging only.
+- Never push to `production`, and never start the **Élesítés** workflow unless the owner
+  asked for a release in this conversation.
+- Staging and local copies read the live content but cannot write to it. Do not work around
+  that by giving them the live service key.
+- A file in `supabase/migrations` changes the live database. Say so in the pull request.
+- This repository is public: no keys, passwords or personal data in code, docs, logs or PRs.
+
+Details: `docs/environments.md`.
+
 ## Cursor Cloud specific instructions
 
 Single service: a **Next.js 16 (App Router)** app ("The Theorist"). Standard scripts
 live in `package.json` / `README.md` (`npm run dev`, `build`, `start`, `lint`). The
 startup update script only runs `npm install`.
 
-- **Run:** `npm run dev` → http://localhost:3000. There is **no automated test suite**.
-- **Lint:** `npm run lint` currently reports pre-existing errors/warnings unrelated to
-  setup — do not treat those as environment breakage.
+- **Run:** `npm run dev` → http://localhost:3000.
+- **Test:** `npm test` (Node's test runner, `tests/*.test.ts`).
+- **Lint:** `npm run lint` must pass. Older issues are recorded in
+  `eslint-suppressions.json`; new ones fail. Do not add to that file.
 - **Graceful degradation:** every external integration (Supabase, OpenAI, Stripe,
   Resend, PostHog, Guardian/Reddit/Brave) is optional. With no `.env.local` the app
   still boots; the feed just shows a "SUPABASE NOT CONFIGURED" notice.

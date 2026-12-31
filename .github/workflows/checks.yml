@@ -1,0 +1,67 @@
+name: Checks
+
+# Runs on every pull request and on every push to main (main = staging).
+# The release workflow only goes live when both jobs below are green on that commit.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Types, lint, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Types
+        run: npx tsc --noEmit
+
+      - name: Lint (known issues are listed in eslint-suppressions.json, new ones fail)
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      # No secrets here on purpose: the site has to build and boot without any of them.
+      - name: Build
+        run: npm run build
+
+      - name: Admin, cron and scraper APIs refuse anonymous callers
+        run: |
+          npx next start -p 3100 > /tmp/next.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:3100/robots.txt && break; sleep 1; done
+          TEST_BASE_URL=http://127.0.0.1:3100 node tests/api-access.mjs || { tail -40 /tmp/next.log; exit 1; }
+
+  database:
+    name: Database migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.109.1
+
+      - name: Apply every migration to an empty database
+        run: supabase db start
+
+      - name: Scheduler and editorial rules hold in the database
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f tests/database-invariants.sql

@@ -5,15 +5,18 @@ import {
   pageViewFingerprintFromRequest,
 } from "@/lib/analyticsExclude";
 import { pageViewGeoFromRequest } from "@/lib/pageViewGeo";
+import { deploymentStage } from "@/lib/deployment";
 
-function anon() {
+function adminDb() {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.SUPABASE_SERVICE_KEY!,
   );
 }
 
 export async function POST(req: NextRequest) {
+  // Staging and local visits are not readers.
+  if (deploymentStage() !== "live") return NextResponse.json({ ok: true, skipped: true });
   try {
     const { path } = (await req.json()) as { path: string };
     const fingerprint = pageViewFingerprintFromRequest(req);
@@ -23,7 +26,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, skipped: true });
     }
 
-    await anon().from("page_views").insert({
+    await adminDb().from("page_views").insert({
       path: (path ?? "/").slice(0, 200),
       fingerprint,
       country_code,

@@ -13,7 +13,8 @@ function suppressOwnTraffic(): boolean {
 }
 
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
-if (token && process.env.NODE_ENV === "production") {
+const staging = process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
+if (token && process.env.NODE_ENV === "production" && !staging) {
   const ownBrowser = suppressOwnTraffic();
   posthog.init(token, {
     api_host: "/ingest",

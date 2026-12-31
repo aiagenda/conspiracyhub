@@ -52,6 +52,7 @@ Database schema lives in [`supabase-schema.sql`](./supabase-schema.sql) and the
 | `npm run build` | Production build         |
 | `npm run start` | Run the production build |
 | `npm run lint`  | ESLint                   |
+| `npm test`      | Tests                    |
 
 ## Project layout
 
@@ -61,6 +62,10 @@ Database schema lives in [`supabase-schema.sql`](./supabase-schema.sql) and the
 - `scripts/`, `supabase/` — ingest/cron utilities and database setup.
 
 ## Deployment
+
+Three environments: local, staging (`main`) and live (`production`). How a change moves
+between them, and how to release or roll back, is in
+[`docs/environments.md`](./docs/environments.md).
 
 Deployed on Vercel. Image optimization is enabled for a curated allowlist of stable
 image hosts (see [`src/lib/imageHosts.ts`](./src/lib/imageHosts.ts) and

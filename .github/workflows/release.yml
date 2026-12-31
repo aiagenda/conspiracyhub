@@ -1,0 +1,80 @@
+name: Élesítés
+
+# GitHub → Actions → Élesítés → Run workflow, then type ELES.
+#
+# Moves the `production` branch to the commit that is on `main`. Vercel builds
+# www.the-theorist.com from `production`, so this is the only step that changes the live
+# site. It refuses to run when the checks on that commit are not green, or when the release
+# contains database changes that nobody confirmed as applied.
+on:
+  workflow_dispatch:
+    inputs:
+      megerosites:
+        description: "Írd be: ELES"
+        required: true
+      adatbazis:
+        description: "Csak adatbázis-változásnál: ha már lefutott az élesben, írd be: KESZ"
+        required: false
+
+concurrency:
+  group: elesites
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  checks: read
+
+jobs:
+  elesites:
+    name: main → production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Megerősítés
+        if: ${{ inputs.megerosites != 'ELES' }}
+        run: |
+          echo "::error::A megerősítéshez ELES-t kell beírni."
+          exit 1
+
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Zöld a main ellenőrzése?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse origin/main)
+          gh api "repos/${{ github.repository }}/commits/$sha/check-runs?per_page=100" > runs.json
+          for name in "Types, lint, tests, build" "Database migrations"; do
+            state=$(jq -r --arg n "$name" '[.check_runs[] | select(.name == $n)] | sort_by(.started_at) | last | .conclusion // "missing"' runs.json)
+            echo "$name: $state"
+            if [ "$state" != "success" ]; then
+              echo "::error::$name nem zöld a main-en ($state), nem élesítünk."
+              exit 1
+            fi
+          done
+          rm runs.json
+
+      - name: Van benne adatbázis-változás?
+        env:
+          CONFIRMED: ${{ inputs.adatbazis }}
+        run: |
+          git fetch origin production
+          new=$(git diff --name-only --diff-filter=A origin/production origin/main -- supabase/migrations)
+          if [ -n "$new" ] && [ "$CONFIRMED" != "KESZ" ]; then
+            echo "$new"
+            echo "::error::Előbb ezeket kell lefuttatni az éles adatbázison (docs/environments.md), utána indítsd KESZ-szel."
+            exit 1
+          fi
+
+      - name: production ← main (csak előre léphet)
+        run: |
+          if ! git merge-base --is-ancestor origin/production origin/main; then
+            echo "::error::A production nem őse a main-nek, ezt kézzel kell rendezni."
+            exit 1
+          fi
+          echo "Élesbe megy:"
+          git log --oneline origin/production..origin/main
+          git push origin origin/main:refs/heads/production
