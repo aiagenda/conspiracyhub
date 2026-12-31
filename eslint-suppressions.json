@@ -1,0 +1,78 @@
+{
+  "src/app/account/page.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/app/api/account/route.ts": {
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "src/app/auth/reset-password/page.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/AuthModal.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/CommunityBoard.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 4
+    }
+  },
+  "src/components/InsiderRadar.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/InvestigationBoard.tsx": {
+    "react-hooks/refs": {
+      "count": 3
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/components/OutbreakTracker.tsx": {
+    "react-hooks/refs": {
+      "count": 6
+    }
+  },
+  "src/components/ReaderReactionVote.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/SavedInvestigationsList.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/SeismicTracker.tsx": {
+    "react-hooks/purity": {
+      "count": 1
+    }
+  },
+  "src/components/TrialPromoBar.tsx": {
+    "react-hooks/set-state-in-effect": {
+      "count": 1
+    }
+  },
+  "src/components/UAPTracker.tsx": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 1
+    },
+    "react-hooks/set-state-in-effect": {
+      "count": 2
+    }
+  },
+  "src/lib/sourceUrlAllowlist.ts": {
+    "prefer-const": {
+      "count": 1
+    }
+  }
+}

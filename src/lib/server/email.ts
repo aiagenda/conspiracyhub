@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { deploymentStage } from "@/lib/deployment";
 
 /**
  * One place that knows how this site sends mail.
@@ -35,6 +36,10 @@ export async function sendEmail(message: {
   text?: string;
   headers?: Record<string, string>;
 }): Promise<SendResult> {
+  // Staging and local copies can hold real subscriber addresses. Only the live site mails people.
+  const stage = deploymentStage();
+  if (stage !== "live") return { ok: false, reason: `Email is off on ${stage}` };
+
   const client = getResend();
   if (!client) return { ok: false, reason: "RESEND_API_KEY is not configured" };
 
