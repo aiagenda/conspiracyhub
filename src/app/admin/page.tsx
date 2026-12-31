@@ -1,5 +1,8 @@
 "use client";
 
+import type { AttentionItem } from "@/lib/adminAttention";
+import { AttentionPanel } from "@/components/admin/AttentionPanel";
+import { NEWS_SOURCES } from "@/lib/newsSources";
 import Link from "next/link";
 import { fetchWithSupabaseAuth } from "@/lib/authFetch";
 import NewsletterPanel from "@/components/admin/NewsletterPanel";
@@ -259,6 +262,7 @@ function AdminConsole() {
   const [msgTotal, setMsgTotal] = useState(0);
   const detailRef = useRef<HTMLDivElement>(null);
   const [scrapers, setScrapers] = useState<ScraperJob[]>([]);
+  const [attention, setAttention] = useState<AttentionItem[] | null>(null);
   const [scraperBusy, setScraperBusy] = useState<string>("");
   /** Short summary after manual news ingest (Guardian + GNews + Reddit + RSS). */
   const [newsIngestHint, setNewsIngestHint] = useState<string | null>(null);
@@ -325,8 +329,9 @@ function AdminConsole() {
   const loadScrapers = useCallback(async () => {
     const res = await fetchWithSupabaseAuth("/api/admin/scrapers");
     if (!res.ok) return;
-    const d = await res.json() as { jobs?: ScraperJob[] };
+    const d = await res.json() as { jobs?: ScraperJob[]; attention?: AttentionItem[] };
     setScrapers(d.jobs ?? []);
+    setAttention(d.attention ?? null);
   }, []);
 
   const loadArticles = useCallback(async (page = 1, minScore = 0) => {
@@ -1005,7 +1010,7 @@ function AdminConsole() {
             if (typeof p.scored_this_run === "number") parts.push(`scored ${p.scored_this_run}`);
             if (src && typeof src === "object") {
               parts.push(
-                `pulls G${src.guardian ?? 0} · GN${src.gnews ?? 0} · R${src.reddit ?? 0} · RSS${src.rss ?? 0}`,
+                `Guardian ${src.guardian ?? 0} · RSS ${src.rss ?? 0}`,
               );
             }
             if (typeof p.min_score === "number") parts.push(`min score ${p.min_score}`);
@@ -1343,13 +1348,14 @@ function AdminConsole() {
                 inserted?: number;
                 total_fetched?: number;
                 missing_from_db?: number;
-                sources?: { guardian?: number; gnews?: number; reddit?: number; rss?: number };
+                sources?: { guardian?: number; rss?: number };
+                rewrite?: { ready?: number; held?: number; unreadable?: number; failed?: number };
               };
               const s = r.sources;
               const bits = [`in ${r.inserted ?? 0}`, `fetched ${r.total_fetched ?? "?"}`];
               if (typeof r.missing_from_db === "number") bits.push(`queue ${r.missing_from_db}`);
-              if (s)
-                bits.push(`G${s.guardian ?? 0}/GN${s.gnews ?? 0}/R${s.reddit ?? 0}/RSS${s.rss ?? 0}`);
+              if (s) bits.push(`Guardian ${s.guardian ?? 0} / RSS ${s.rss ?? 0}`);
+              if (r.rewrite) bits.push(`published ${r.rewrite.ready ?? 0}, held ${r.rewrite.held ?? 0}`);
               return bits.join(" · ");
             })()}
           </div>
@@ -1452,6 +1458,8 @@ function AdminConsole() {
               {err}
             </div>
           )}
+
+          {activeTab === "dashboard" || attention?.length ? <AttentionPanel items={attention} /> : null}
 
           {activeTab === "dashboard" && (
           <section className="space-y-6">
@@ -2246,17 +2254,13 @@ function AdminConsole() {
             <div className="rounded-xl p-5 text-[12px] leading-relaxed sm:p-6 sm:px-7" style={{ background: cardBg, border: "1px solid #24322c", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.03)", color: muted }}>
               <strong style={{ color: "var(--foreground)" }}>Main news</strong> is one job:{" "}
               <strong style={{ color: "var(--foreground)" }}>Guardian API</strong>,{" "}
-              <strong style={{ color: "var(--foreground)" }}>Google News (RSS)</strong>,{" "}
-              <strong style={{ color: "var(--foreground)" }}>Reddit</strong>, and{" "}
-              <strong style={{ color: "var(--foreground)" }}>investigative RSS</strong> feeds — then GPT scores headlines; only rows ≥{" "}
-              <code className="text-[var(--green-dim)]">SCRAPER_MIN_SCORE</code> (default 70) are stored. On the public feed,{" "}
-              <strong style={{ color: "var(--foreground)" }}>GNEWS</strong> with an age means the{" "}
-              <em>newest Google-News-sourced article already in the database</em>, not the last crawl time — if nothing new passes the score gate, that date stays old even though ingest runs.{" "}
+              and <strong style={{ color: "var(--foreground)" }}>{NEWS_SOURCES.length} RSS feeds</strong>. AI scores the new headlines and the best ones are rewritten and published; only rows ≥{" "}
+              <code className="text-[var(--green-dim)]">SCRAPER_MIN_SCORE</code> are stored.{" "}
               <strong style={{ color: "var(--foreground)" }}>UAP full intelligence refresh</strong> updates Latest News, Documents (FOIA feeds), curated Incidents/People/Orgs seed, and NUFORC Sightings in one run.{" "}
-              <strong style={{ color: "var(--foreground)" }}>Outbreak refresh</strong> rebuilds WHO + GPT outbreak cache (~1h TTL on page loads; use Run now to force). Not the same as the investigation article writers below.{" "}
+              <strong style={{ color: "var(--foreground)" }}>Outbreak refresh</strong> rebuilds WHO + GPT outbreak cache (once a day; page visits only read it). Not the same as the investigation article writers below.{" "}
               <strong style={{ color: "var(--foreground)" }}>Seismic refresh</strong> pulls USGS + EMSC feeds, merges duplicates, and busts the /seismic page cache (~5 min TTL on page loads).
               <span className="mt-2 block text-[11px]" style={{ color: muted }}>
-                Vercel cron hits <code className="text-[var(--green-dim)]">/api/scheduler/tick</code> (09:00 UTC on Hobby). Needs{" "}
+                Vercel cron hits <code className="text-[var(--green-dim)]">/api/scheduler/tick</code> every hour and it starts the jobs that are due. Needs{" "}
                 <code className="text-[var(--green-dim)]">CRON_SECRET</code>, <code className="text-[var(--green-dim)]">SCRAPER_SECRET</code>, and{" "}
                 <code className="text-[var(--green-dim)]">OPENAI_API_KEY</code> for news scoring.
               </span>

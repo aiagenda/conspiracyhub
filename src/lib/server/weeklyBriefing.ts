@@ -359,8 +359,9 @@ async function sendIndividually(
   recipients: { email: string; token: string }[],
   subject: string,
   content: WeeklyBriefingContent,
-): Promise<number> {
+): Promise<{ sent: number; problem: string }> {
   let sent = 0;
+  let problem = "";
   for (const { email, token } of recipients) {
     const optOut = unsubscribeUrl(token);
     const result = await sendEmail({
@@ -374,11 +375,14 @@ async function sendIndividually(
       },
     });
     if (result.ok) sent += 1;
-    else console.warn("[weeklyBriefing] send failed for one recipient:", result.reason);
+    else {
+      problem = result.reason;
+      console.warn("[weeklyBriefing] send failed for one recipient:", result.reason);
+    }
     // Resend's free tier allows two requests a second.
     await new Promise((r) => setTimeout(r, 600));
   }
-  return sent;
+  return { sent, problem };
 }
 
 /**
@@ -410,6 +414,8 @@ export async function sendWeeklyBriefing(admin: SupabaseClient): Promise<{ sent:
   const articleCount = (content.hero ? 1 : 0) + content.moreArticles.length;
   if (!recipients.length) return { sent: 0, articles: articleCount };
 
-  const sent = await sendIndividually(recipients, buildSubject(content), content);
+  const { sent, problem } = await sendIndividually(recipients, buildSubject(content), content);
+  // Safe to retry, because nobody has received it. It counted as a success for weeks.
+  if (!sent) throw new Error(`None of the ${recipients.length} weekly emails could be sent: ${problem}`);
   return { sent, articles: articleCount };
 }

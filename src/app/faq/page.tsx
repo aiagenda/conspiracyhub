@@ -14,7 +14,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Where does the content come from?",
-    a: "Articles are sourced from Guardian API, Google News, Reddit, and official government transparency portals (FOIA.gov, CIA Reading Room). The scraper runs automatically every few hours and only surfaces articles scoring 70+ on the AI threat scale.",
+    a: "Articles are sourced from the Guardian API and the RSS feeds of investigative newsrooms, security researchers and public bodies. The news run is daily and only surfaces articles scoring 70+ on the AI threat scale.",
   },
   {
     q: "What is the Oracle?",

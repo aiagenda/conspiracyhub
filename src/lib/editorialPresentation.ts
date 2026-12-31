@@ -20,6 +20,6 @@ export function safeSourceUrl(value?: string | null): string | undefined {
 }
 export function sectionLabel(value: string): string {
   if (value.toLowerCase() === "ai") return "AI & technology";
-  if (/^(uap|ufo)$/i.test(value)) return value.toUpperCase();
+  if (/^(uap|ufo|foia)$/i.test(value)) return value.toUpperCase();
   return value.replace(/[_-]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }

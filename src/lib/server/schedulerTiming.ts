@@ -69,3 +69,32 @@ export function scheduleDueAt(
   return latestCompletedAt && Date.parse(latestCompletedAt) >= previous.getTime()
     ? cronOccurrence(job.schedule_cron, now, "next") : previous;
 }
+
+/** Start nothing after this, so the longest job (about 2.5 minutes) still ends within the request. */
+const START_WINDOW_MS = 90_000;
+
+/**
+ * Run the due jobs, two at a time, starting new ones while there is time left.
+ *
+ * Each worker moves on to the next job when one ends or turns out not to be startable. The
+ * tick used to take the first two and stop, so one job that could never start held a place
+ * in every tick, and with one tick a day the daily jobs ran every four to six days.
+ */
+export async function runDueJobs<T, R>(
+  due: T[],
+  run: (job: T) => Promise<R>,
+  clock: () => number = Date.now,
+): Promise<{ results: Array<R | { error: string }>; deferred: number }> {
+  const started = clock();
+  const results: Array<R | { error: string }> = [];
+  let next = 0;
+  async function worker() {
+    while (next < due.length && clock() - started < START_WINDOW_MS) {
+      const job = due[next++];
+      // One job's failure must not end the request while the other worker is still busy.
+      results.push(await run(job).catch((error) => ({ error: error instanceof Error ? error.message : String(error) })));
+    }
+  }
+  await Promise.all([worker(), worker()]);
+  return { results, deferred: due.length - next };
+}

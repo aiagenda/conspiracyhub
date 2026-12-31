@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sanitizeOracleTheoryUrlStrings } from "@/lib/oracleSourceUrls";
 import { extractHttpsUrlsFromText, mergeUrlSeeds } from "@/lib/sourceUrlAllowlist";
+import { AI_PAUSED, ProviderRefusedError } from "@/lib/server/providerStatus";
 import { normalizeVerdict } from "@/lib/verdict";
 import { fetchUrlContent } from "@/lib/urlContent";
 import { buildOracleGraph } from "@/lib/server/oracleGraph";
@@ -114,6 +115,7 @@ export async function POST(req: NextRequest) {
     if (err instanceof Error && err.message === "oracle_no_theories") {
       return NextResponse.json({ error: "oracle_no_theories", message: "Model returned no usable theories." }, { status: 422 });
     }
+    if (err instanceof ProviderRefusedError) return NextResponse.json(AI_PAUSED, { status: 503 });
     const msg = err instanceof Error ? err.message : String(err);
     console.error("[analyze-url]", msg);
     return NextResponse.json({ error: "analysis_failed", message: msg }, { status: 500 });

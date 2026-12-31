@@ -1,3 +1,5 @@
+import { NEWS_SOURCES } from "@/lib/newsSources";
+
 /** Human-readable outlet label for source attribution on feed articles. */
 export function newsSourceLabel(source?: string | null, url?: string | null): string {
   const s = (source ?? "").toLowerCase();
@@ -5,10 +7,8 @@ export function newsSourceLabel(source?: string | null, url?: string | null): st
   if (s.startsWith("reddit")) return "Reddit";
   if (s.startsWith("gnews")) return "Google News";
   if (s === "muckrock") return "MuckRock";
-  if (s === "intercept") return "The Intercept";
-  if (s === "propublica") return "ProPublica";
-  if (s === "bellingcat") return "Bellingcat";
-  if (s === "eff") return "EFF";
+  const outlet = NEWS_SOURCES.find((candidate) => candidate.id === s);
+  if (outlet) return outlet.label;
 
   if (url) {
     try {

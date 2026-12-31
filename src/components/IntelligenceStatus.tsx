@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import { publicationDate } from "@/lib/editorialPresentation";
 
 const SOURCES = [
-  ["ingest", "FEED"], ["guardian_api", "GUARDIAN"], ["gnews", "GNEWS"],
-  ["reddit", "REDDIT"], ["rss", "RSS"], ["scraper", "INGEST WORKER"], ["uap", "UAP"],
+  ["ingest", "FEED"], ["guardian_api", "GUARDIAN"],
+  ["rss", "RSS"], ["scraper", "INGEST WORKER"], ["uap", "UAP"],
 ] as const;
 type HealthKey = typeof SOURCES[number][0];
 type Health = Partial<Record<HealthKey, string>> & { last_at?: Partial<Record<HealthKey, string | null>> };

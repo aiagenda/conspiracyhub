@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { callOpenAIJSON, FAST_MODEL } from "@/lib/openai";
 import { getFeedMinScore } from "@/lib/feedMinScore";
 import { newsSourceLabel } from "@/lib/newsSourceLabel";
-import { fetchNewsSourceContent } from "@/lib/server/fetchNewsSourceBody";
+import { fetchNewsSourceContent, type NewsSourceContent } from "@/lib/server/fetchNewsSourceBody";
 import {
   countH2Sections,
   injectInlineImages,
@@ -12,6 +12,9 @@ import {
 } from "@/lib/server/inlineArticleImages";
 import { SYSTEM_NEWS_REWRITE } from "@/lib/prompts";
 import { reviewArticleEvidence } from "@/lib/server/editorialReview";
+import { addsVariety, bestFirst } from "@/lib/server/newsSelection";
+import { ProviderRefusedError } from "@/lib/server/providerStatus";
+import { fetchPublicSource } from "@/lib/server/sourceFetch";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://the-theorist.com";
 
@@ -45,7 +48,7 @@ export async function rewriteNewsArticleBody(
   apiKey: string,
   row: NewsItemRewriteRow,
   rawBody: string,
-  sourceImages: Awaited<ReturnType<typeof fetchNewsSourceContent>>["images"],
+  sourceImages: NewsSourceContent["images"],
 ): Promise<{ body_markdown: string; seo_description: string }> {
   const sourceLabel = newsSourceLabel(row.source, row.url);
   const sourceUrl = row.url ?? "";
@@ -81,7 +84,9 @@ Site: ${SITE_URL}`,
     throw new Error("rewrite_too_short");
   }
 
-  let body_markdown = result.body_markdown.trim();
+  // Pictures come from the source through image_slots. One the model writes into the text
+  // itself has a made-up address and shows as a broken image.
+  let body_markdown = result.body_markdown.replace(/!\[[^\]]*\]\([^)]*\)\s*/g, "").trim();
   const h2Count = countH2Sections(body_markdown);
   const slots = normalizeImageSlots(result.image_slots ?? [], h2Count);
 
@@ -96,106 +101,132 @@ Site: ${SITE_URL}`,
   };
 }
 
-export async function rewriteNewsItem(
+/** Published; refused by the evidence review; page could not be read (costs nothing); error. */
+export type RewriteOutcome = "ready" | "held" | "unreadable" | "failed";
+
+/** A larger picture would hold up the whole feed, which loads it straight from the outlet. */
+const MAX_PICTURE_BYTES = 1_500_000;
+
+/** The outlet's own preview picture, if it loads on another site and is not its standard logo. */
+async function storyPicture(admin: SupabaseClient, url: string | undefined): Promise<string | null> {
+  if (!url?.startsWith("https://")) return null;
+  const { count } = await admin.from("news_items").select("id", { count: "exact", head: true }).eq("image", url);
+  if (count) return null;
+  try {
+    const res = await fetchPublicSource(url, { headers: { Accept: "image/*", Referer: `${SITE_URL}/` }, signal: AbortSignal.timeout(8000) });
+    await res.body?.cancel();
+    const usable = res.ok && /^image\/(?:jpeg|png|webp|avif)/.test(res.headers.get("content-type") ?? "")
+      && Number(res.headers.get("content-length") ?? 0) <= MAX_PICTURE_BYTES;
+    return usable ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Write, review and publish one story from a page that has been read already. */
+async function writeNewsItem(
   admin: SupabaseClient,
   apiKey: string,
   row: NewsItemRewriteRow,
-): Promise<"ready" | "skipped" | "failed"> {
-  const minScore = getFeedMinScore();
-  if ((row.score ?? 0) < minScore) {
-    await admin
-      .from("news_items")
-      .update({ rewrite_status: "skipped", body_html: null })
-      .eq("id", row.id);
-    return "skipped";
-  }
-
-  if (row.body_html?.trim() && row.rewrite_status === "ready") {
-    return "ready";
-  }
-
-  const source = await fetchNewsSourceContent(row);
-  const { text: rawBody, images: sourceImages } = source;
-  if (source.extraction !== "body" || wordCount(rawBody) < 80) {
-    await admin
-      .from("news_items")
-      .update({ rewrite_status: "skipped", body_html: null })
-      .eq("id", row.id);
-    return "skipped";
-  }
-
+  source: NewsSourceContent,
+): Promise<RewriteOutcome> {
+  const save = async (values: Record<string, unknown>) => {
+    const { error } = await admin.from("news_items").update(values).eq("id", row.id);
+    if (error) throw new Error(error.message);
+  };
   try {
+    const url = source.resolvedUrl || row.url || "";
+    const publishedAt = source.publishedAt ?? row.published_at;
     const { body_markdown, seo_description } = await rewriteNewsArticleBody(
-      apiKey,
-      { ...row, url: source.resolvedUrl || row.url, published_at: source.publishedAt ?? row.published_at },
-      rawBody,
-      sourceImages,
+      apiKey, { ...row, url, published_at: publishedAt }, source.text, source.images,
     );
     const checks = await reviewArticleEvidence({
       apiKey,
       article: { title: row.title, content: body_markdown },
-      findings: [{ title: source.title || row.title, url: source.resolvedUrl || row.url || "", text: rawBody, publishedAt: source.publishedAt ?? row.published_at }],
+      findings: [{ title: source.title || row.title, url, text: source.text, publishedAt }],
       minimumSources: 1,
     });
     if (!checks.passed) {
       console.warn(`[news-rewrite] ${row.id} held for review: ${checks.issues.join("; ")}`);
-      await admin.from("news_items").update({ rewrite_status: "skipped", body_html: null }).eq("id", row.id);
-      return "skipped";
+      await save({ rewrite_status: "skipped", body_html: null });
+      return "held";
     }
-    const { error: saveError } = await admin
-      .from("news_items")
-      .update({
-        body_html: body_markdown,
-        seo_description,
-        rewrite_status: "ready",
-      })
-      .eq("id", row.id);
-    if (saveError) throw new Error(saveError.message);
+    const image = row.image ?? (await storyPicture(admin, source.leadImage));
+    await save({ body_html: body_markdown, seo_description, rewrite_status: "ready", image });
     return "ready";
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : "rewrite_failed";
+  } catch (error) {
+    // The account is refused, not this story: leave it waiting and let the run stop.
+    if (error instanceof ProviderRefusedError) throw error;
+    console.error(`[news-rewrite] ${row.id} failed:`, error instanceof Error ? error.message : error);
     await admin.from("news_items").update({ rewrite_status: "failed" }).eq("id", row.id);
-    console.error(`[news-rewrite] ${row.id} failed:`, msg);
     return "failed";
   }
 }
 
-/** Rewrite up to `limit` news items (new inserts + pending backlog). */
-export async function rewriteNewsItemsBatch(
-  admin: SupabaseClient,
-  apiKey: string,
-  rows: NewsItemRewriteRow[],
-  limit = 5,
-): Promise<{ ready: number; skipped: number; failed: number }> {
-  const stats = { ready: 0, skipped: 0, failed: 0 };
-  for (const row of rows.slice(0, limit)) {
-    const status = await rewriteNewsItem(admin, apiKey, row);
-    stats[status] += 1;
-  }
-  return stats;
+function isReadable(source: NewsSourceContent): boolean {
+  return source.extraction === "body" && wordCount(source.text) >= 80;
 }
 
-/** Load pending high-score items missing a rewrite (for scraper backfill). */
-export async function loadPendingRewriteCandidates(
-  admin: SupabaseClient,
-  limit: number,
-): Promise<NewsItemRewriteRow[]> {
-  const minScore = getFeedMinScore();
-  const select = "id, title, summary, angle, score, section, url, source, guardian_id, image, published_at, body_html, rewrite_status";
-  // Newest pending first. This is a news feed: working oldest-first spent every run on
-  // stale stories while the current week stayed unwritten and therefore unpublished.
-  const retrySlots = Math.min(2, Math.max(1, Math.floor(limit / 4)));
-  const { data: pending } = await admin.from("news_items").select(select)
-    .gte("score", minScore).eq("rewrite_status", "pending")
-    .order("published_at", { ascending: false }).limit(limit - retrySlots);
-  const rows = (pending ?? []) as NewsItemRewriteRow[];
+/** Drop a story whose page holds no readable text. One that did not answer may do so tomorrow. */
+async function dropUnreadable(admin: SupabaseClient, row: NewsItemRewriteRow, source: NewsSourceContent): Promise<"unreadable"> {
+  if (source.reached) await admin.from("news_items").update({ rewrite_status: "skipped", body_html: null }).eq("id", row.id);
+  return "unreadable";
+}
 
-  // Reserve capacity for retries. Previously failed rows were only picked up when fewer
-  // than `limit` items were pending, so with a backlog they were never retried at all —
-  // 28 of them sat untouched for two weeks and then all succeeded on a direct retry.
-  const { data: failed } = await admin.from("news_items").select(select)
-    .gte("score", minScore).eq("rewrite_status", "failed")
-    .order("published_at", { ascending: false }).limit(limit - rows.length);
-  rows.push(...((failed ?? []) as NewsItemRewriteRow[]));
-  return rows;
+export async function rewriteNewsItem(admin: SupabaseClient, apiKey: string, row: NewsItemRewriteRow): Promise<RewriteOutcome> {
+  const source = await fetchNewsSourceContent(row);
+  return isReadable(source) ? writeNewsItem(admin, apiKey, row, source) : dropUnreadable(admin, row, source);
+}
+
+/** A story older than this is no longer worth publishing as news. */
+const WRITING_WINDOW_MS = 4 * 24 * 3_600_000;
+/** Pages read at once, and how many candidates a run looks at before it gives up. */
+const READ_AHEAD = 10;
+const MAX_CANDIDATES = 40;
+
+/**
+ * Write the best stories of the last days: highest score first, at most two per outlet and
+ * one per event. `cap` limits what is paid for, so a page that cannot be read costs nothing
+ * and the next candidate takes its place.
+ */
+export async function publishBestStories(admin: SupabaseClient, apiKey: string, cap: number): Promise<Record<RewriteOutcome, number>> {
+  const since = new Date(Date.now() - WRITING_WINDOW_MS).toISOString();
+  const { data, error } = await admin
+    .from("news_items")
+    .select("id, title, summary, angle, score, section, url, source, guardian_id, image, published_at, body_html, rewrite_status")
+    .gte("score", getFeedMinScore())
+    .in("rewrite_status", ["pending", "failed", "ready"])
+    .gte("published_at", since)
+    .order("score", { ascending: false })
+    .limit(500);
+  if (error) throw new Error(`Could not load the waiting stories: ${error.message}`);
+  const rows = (data ?? []) as NewsItemRewriteRow[];
+  const recent = rows.filter((row) => row.rewrite_status === "ready");
+  const candidates = bestFirst(rows.filter((row) => row.rewrite_status !== "ready"), MAX_CANDIDATES);
+
+  const outcomes: Record<RewriteOutcome, number> = { ready: 0, held: 0, unreadable: 0, failed: 0 };
+  const published: NewsItemRewriteRow[] = [];
+  let paid = 0;
+  let retried = false;
+  for (let i = 0; i < candidates.length && paid < cap; i += READ_AHEAD) {
+    const batch = candidates.slice(i, i + READ_AHEAD);
+    const sources = await Promise.all(batch.map((row) => fetchNewsSourceContent(row)));
+    for (const [n, row] of batch.entries()) {
+      if (!isReadable(sources[n])) {
+        outcomes[await dropUnreadable(admin, row, sources[n])] += 1;
+        continue;
+      }
+      if (paid >= cap || !addsVariety(row, published, recent)) continue;
+      // One earlier failure gets another chance per run, so a story that always fails
+      // cannot use up the budget day after day.
+      if (row.rewrite_status === "failed" && retried) continue;
+      retried ||= row.rewrite_status === "failed";
+      paid += 1;
+      const outcome = await writeNewsItem(admin, apiKey, row, sources[n]);
+      outcomes[outcome] += 1;
+      if (outcome === "ready") published.push(row);
+    }
+  }
+  if (paid && outcomes.failed === paid) throw new Error(`None of the ${paid} stories could be written. The server log has the reasons.`);
+  return outcomes;
 }

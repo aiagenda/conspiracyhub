@@ -898,6 +898,8 @@ export async function clearStaleRedditMatches(maxQueueDays = 3): Promise<number>
 
 export async function runRedditRadarScan(): Promise<{
   ok: boolean;
+  /** Set when Reddit answered none of the requests, so an empty result is not a quiet day. */
+  error?: string;
   stats: RedditScanStats;
   payload: { matches: RedditMatchRow[] };
 }> {
@@ -1036,8 +1038,10 @@ export async function runRedditRadarScan(): Promise<{
     ...telemetryToStats(telemetry),
   };
 
+  const answered = telemetry.feed_ok + telemetry.search_ok > 0;
   return {
-    ok: true,
+    ok: answered,
+    ...(answered ? {} : { error: `Reddit answered none of our requests. ${[...new Set(telemetry.fetch_errors)].slice(0, 2).join("; ")}` }),
     stats,
     payload: { matches: filterVisibleMatches((recent ?? []) as RedditMatchRow[]) },
   };

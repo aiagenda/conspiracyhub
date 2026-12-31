@@ -1,10 +1,10 @@
 #!/usr/bin/env npx tsx
 /**
- * Backfill SEO rewrites for high-score feed articles missing body_html.
- * Usage: npm run rewrite:news [--limit=5]
+ * Write the best waiting stories, or with --force rewrite the newest published ones.
+ * Usage: npm run rewrite:news [--limit=5] [--force]
  */
 import { createClient } from "@supabase/supabase-js";
-import { loadPendingRewriteCandidates, rewriteNewsItemsBatch } from "@/lib/server/newsArticleRewrite";
+import { publishBestStories, rewriteNewsItem, type NewsItemRewriteRow } from "@/lib/server/newsArticleRewrite";
 
 async function main() {
   const limitArg = process.argv.find((a) => a.startsWith("--limit="));
@@ -21,29 +21,20 @@ async function main() {
 
   const admin = createClient(url, key);
 
-  if (force) {
-    const { data: rows } = await admin
-      .from("news_items")
-      .select("id")
-      .eq("rewrite_status", "ready")
-      .order("published_at", { ascending: false })
-      .limit(limit);
-    const ids = (rows ?? []).map((r) => r.id);
-    if (ids.length) {
-      await admin.from("news_items").update({ rewrite_status: "pending", body_html: null }).in("id", ids);
-      console.log(`Reset ${ids.length} ready article(s) for re-rewrite.`);
-    }
-  }
-
-  const rows = await loadPendingRewriteCandidates(admin, limit);
-  if (!rows.length) {
-    console.log("No pending rewrite candidates.");
+  if (!force) {
+    console.log(JSON.stringify(await publishBestStories(admin, openAiKey, limit), null, 2));
     return;
   }
 
-  console.log(`Rewriting ${rows.length} article(s)...`);
-  const stats = await rewriteNewsItemsBatch(admin, openAiKey, rows, limit);
-  console.log(JSON.stringify(stats, null, 2));
+  const { data: rows } = await admin
+    .from("news_items")
+    .select("*")
+    .eq("rewrite_status", "ready")
+    .order("published_at", { ascending: false })
+    .limit(limit);
+  for (const row of (rows ?? []) as NewsItemRewriteRow[]) {
+    console.log(row.id, await rewriteNewsItem(admin, openAiKey, row));
+  }
 }
 
 main().catch((e) => {

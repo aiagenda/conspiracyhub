@@ -5,7 +5,7 @@ Product: The Theorist (the-theorist.com) — conspiracy intelligence platform.
 Tagline energy: "Priority-scored news. Oracle investigation boards. Declassified deep-dives."
 
 Core features to show in a launch video:
-1. FEED — AI priority-scored news stream (Guardian, GNews, Reddit, FOIA). Threat scores 0–100%.
+1. FEED — AI priority-scored news stream (Guardian and investigative RSS feeds). Threat scores 0–100%.
 2. ORACLE / INVESTIGATION BOARD — GPT-4o graph per story: actors, theories, verdict, interactive board at /board/[id].
 3. ANALYSIS REPORTS — Long-form AI investigative articles at /blog (SEO deep-dives, FAQ schema).
 4. UAP FILES — Documented sighting archive at /uap.

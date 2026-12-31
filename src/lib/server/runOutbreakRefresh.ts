@@ -3,7 +3,6 @@ import { callOpenAIJSON, FAST_MODEL } from "@/lib/openai";
 import { cleanOutbreakBlurb, plainTextFromHtml } from "@/lib/plainText";
 import { sortByPubDateDesc, sortByPublishedAtDesc } from "@/lib/sortByPubDate";
 
-export const OUTBREAK_CACHE_TTL_MS = 3_600_000;
 /** Bump when pipeline changes so stale JSON blobs are ignored. */
 export const OUTBREAK_CACHE_VERSION = 13;
 const OUTBREAK_LOCAL_NEWS_MAX = 40;
@@ -1123,17 +1122,11 @@ export type OutbreakPayload = {
   generated_at: string;
   cache_version?: number;
   cached?: boolean;
-  /** Served from an expired cache while a background refresh runs (stale-while-revalidate). */
-  stale?: boolean;
   preview?: boolean;
 };
 
-/**
- * Read the latest cached outbreak payload without triggering an external refresh.
- * Returns the payload plus its age so callers can decide to serve it stale (instantly)
- * and revalidate in the background. Version-mismatched or missing caches return null.
- */
-export async function readOutbreakCache(): Promise<{ payload: OutbreakPayload; ageMs: number } | null> {
+/** The picture the daily job stored last. Null when there is none in the current format. */
+export async function readOutbreakCache(): Promise<OutbreakPayload | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_KEY;
   if (!url || !key) return null;
@@ -1148,19 +1141,18 @@ export async function readOutbreakCache(): Promise<{ payload: OutbreakPayload; a
     if (!c) return null;
     const data = c.data as OutbreakPayload;
     if ((data.cache_version ?? 1) < OUTBREAK_CACHE_VERSION) return null;
-    const ageMs = Date.now() - new Date(c.created_at).getTime();
-    return { payload: { ...sanitizeOutbreakPayload(data), cached: true }, ageMs };
+    return { ...sanitizeOutbreakPayload(data), cached: true };
   } catch {
     return null;
   }
 }
 
-export async function runOutbreakRefresh(options?: { skipCache?: boolean }): Promise<{
+/** Read the feeds, have them analysed and store the result. Paid work: scheduler and administrators only. */
+export async function runOutbreakRefresh(): Promise<{
   ok: boolean;
   status: number;
   payload: OutbreakPayload | { error: string };
 }> {
-  const skipCache = options?.skipCache ?? false;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_KEY;
   if (!url || !key) {
@@ -1171,29 +1163,6 @@ export async function runOutbreakRefresh(options?: { skipCache?: boolean }): Pro
   }
 
   const admin = createClient(url, key);
-
-  if (!skipCache) {
-    try {
-      const { data: c } = await admin
-        .from("outbreak_cache")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (c && Date.now() - new Date(c.created_at).getTime() < OUTBREAK_CACHE_TTL_MS) {
-        const data = c.data as OutbreakPayload;
-        if ((data.cache_version ?? 1) >= OUTBREAK_CACHE_VERSION) {
-          return {
-            ok: true,
-            status: 200,
-            payload: { ...sanitizeOutbreakPayload(data), cached: true },
-          };
-        }
-      }
-    } catch {
-      /* table may not exist until migration */
-    }
-  }
 
   try {
     const apiKey = process.env.OPENAI_API_KEY!;
@@ -1234,6 +1203,11 @@ export async function runOutbreakRefresh(options?: { skipCache?: boolean }): Pro
         };
       }),
     );
+
+    // Every reading refused: keep the stored picture instead of replacing it with the fixed
+    // list alone, and let the job fail so the console shows it.
+    const errors = freshSettled.flatMap((r) => (r.status === "rejected" ? [r.reason] : []));
+    if (errors.length && errors.length === freshItems.length) throw errors[0];
 
     const freshOutbreaks = freshSettled
       .map((r) => (r.status === "fulfilled" ? r.value : null))

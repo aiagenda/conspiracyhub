@@ -16,19 +16,26 @@ function buildResearchQueries(topic: string, style: ResearchStyle): string[] {
     : [clean, `${clean} primary documents evidence`, `${clean} fact check counter evidence`];
 }
 
+type Freshness = "pd" | "pw" | "pm" | "py" | null;
+
+/** Three searches on one topic. */
+export async function searchTopic(topic: string, freshness: Freshness = null, style: ResearchStyle = "investigation"): Promise<BraveResult[]> {
+  return (await Promise.all(buildResearchQueries(topic, style).map((query) => searchBrave(query, 6, 0, freshness)))).flat();
+}
+
 /** Search discovers sources; only successfully read source bodies become writing evidence. */
 export async function researchTopic(
   topic: string,
-  freshness: "pd" | "pw" | "pm" | "py" | null = null,
+  freshness: Freshness = null,
   style: ResearchStyle = "investigation",
   seedUrls: string[] = [],
 ): Promise<ResearchFinding[]> {
-  const collected: BraveResult[] = seedUrls.filter(Boolean).map((url) => ({ title: "", url, description: "" }));
-  if (process.env.BRAVE_SEARCH_API_KEY?.trim()) {
-    for (const query of buildResearchQueries(topic, style)) {
-      collected.push(...await searchBrave(query, 6, 0, freshness));
-    }
-  }
+  return readFindings(await searchTopic(topic, freshness, style), seedUrls);
+}
+
+/** Read the seeds and then the trusted search results until there is enough evidence. */
+export async function readFindings(results: BraveResult[], seedUrls: string[]): Promise<ResearchFinding[]> {
+  const collected: BraveResult[] = [...seedUrls.filter(Boolean).map((url) => ({ title: "", url, description: "" })), ...results];
   const seeds = new Set(seedUrls.map(canonicalSourceUrl));
   const seen = new Set<string>();
   const perHost = new Map<string, number>();
@@ -48,13 +55,14 @@ export async function researchTopic(
   const findings: ResearchFinding[] = [];
   for (let i = 0; i < candidates.length && findings.length < MAX_FINDINGS; i += 2) {
     const results = await Promise.all(candidates.slice(i, i + 2).map(async (candidate) => {
-      const source = await fetchNewsSourceContent({ url: candidate.url });
+      const source = await fetchNewsSourceContent({ url: candidate.url, title: candidate.title, summary: candidate.description });
       if (source.extraction !== "body" || source.text.split(/\s+/).length < 80) return null;
       // Redirects keep their actual final identity; no mirror article is substituted.
       return {
         title: source.title || candidate.title || new URL(candidate.url).hostname,
         url: source.resolvedUrl || candidate.url,
-        description: candidate.description.slice(0, 400),
+        // The page's own words: this ends up in stored source lists, search snippets must not.
+        description: (source.description || source.text).replace(/\s+/g, " ").slice(0, 400),
         text: source.text.slice(0, 6500),
         publishedAt: source.publishedAt ?? null,
         retrievedAt: new Date().toISOString(),

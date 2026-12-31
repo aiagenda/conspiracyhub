@@ -1,3 +1,5 @@
+import { ProviderRefusedError, reportProvider } from "@/lib/server/providerStatus";
+
 /** First top-level `{ ... }` with string-aware brace matching (handles nested objects). */
 function extractBalancedJsonObject(raw: string): string | null {
   const cleaned = raw.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
@@ -123,6 +125,41 @@ function budgetFor(model: string, maxTokens: number, reasoningEffort: ReasoningE
 
 export type ReasoningEffort = "none" | "low" | "medium" | "high";
 
+type Completion = { choices?: Array<{ message?: { content?: string | null }; finish_reason?: string }> };
+
+/** How long OpenAI asks us to wait, kept within what one request can afford. */
+function retryDelay(res: Response, attempt: number): number {
+  const asked = Number(res.headers.get("retry-after-ms")) || Number(res.headers.get("retry-after")) * 1000;
+  return Math.min(30_000, Math.max(1_000, asked || 2_000 * attempt));
+}
+
+/**
+ * One completion. Waits out the per-minute token limit, which used to end whole article runs,
+ * and tells an account that is refused (no credit, bad key) apart from everything else, so a
+ * caller can stop instead of failing item after item.
+ */
+async function requestCompletion(apiKey: string, body: Record<string, unknown>): Promise<Completion> {
+  for (let attempt = 1; ; attempt += 1) {
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) {
+      await reportProvider("openai", true);
+      return (await res.json()) as Completion;
+    }
+    const error = ((await res.json().catch(() => null)) as { error?: { message?: string; type?: string } } | null)?.error;
+    const message = error?.message ?? `OpenAI HTTP ${res.status}`;
+    if (res.status === 401 || error?.type === "insufficient_quota") {
+      await reportProvider("openai", false, message);
+      throw new ProviderRefusedError("openai", message);
+    }
+    if (attempt === 3 || (res.status !== 429 && res.status < 500)) throw new Error(message);
+    await new Promise((resolve) => setTimeout(resolve, retryDelay(res, attempt)));
+  }
+}
+
 export async function callOpenAIJSON<T>({
   apiKey,
   system,
@@ -193,32 +230,18 @@ export async function callOpenAIJSON<T>({
 
   let lastError: string | null = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        ...budgetFor(model, maxTokens, reasoningEffort),
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: user },
-        ],
-      }),
+    const data = await requestCompletion(apiKey, {
+      model,
+      ...budgetFor(model, maxTokens, reasoningEffort),
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
     });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err?.error?.message ?? `OpenAI HTTP ${res.status}`);
-    }
-
-    const data = await res.json();
     const raw = data.choices?.[0]?.message?.content ?? "";
 
-    const finishReason = data.choices?.[0]?.finish_reason as string | undefined;
+    const finishReason = data.choices?.[0]?.finish_reason;
 
     try {
       return parseJSONSafely(raw);

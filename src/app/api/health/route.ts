@@ -13,8 +13,6 @@ export const revalidate = 120; // cache 2 min
 const emptyLastAt = {
   ingest: null as string | null,
   guardian_api: null as string | null,
-  gnews: null as string | null,
-  reddit: null as string | null,
   rss: null as string | null,
   scraper: null as string | null,
   oracle: null as string | null,
@@ -50,8 +48,6 @@ export async function GET() {
       return NextResponse.json({
         ingest: "unknown",
         guardian_api: "unknown",
-        gnews: "unknown",
-        reddit: "unknown",
         rss: "unknown",
         scraper: "unknown",
         oracle: "unknown",
@@ -71,8 +67,6 @@ export async function GET() {
     const [
       recentArticles,
       guardianRecent,
-      gnewsRecent,
-      redditRecent,
       rssRecent,
       lastScraper,
       oracleCount,
@@ -82,8 +76,6 @@ export async function GET() {
       communityRecent,
       lastIngestRow,
       lastGuardianRow,
-      lastGnewsRow,
-      lastRedditRow,
       lastRssRow,
       lastOracleRow,
       lastPostRow,
@@ -93,8 +85,6 @@ export async function GET() {
       // Recent ingest: any article in last 12h? (column is published_at, not date)
       db.from("news_items").select("id", { count: "exact", head: true }).gte("published_at", since12h),
       db.from("news_items").select("id", { count: "exact", head: true }).eq("source", "guardian").gte("published_at", since12h),
-      db.from("news_items").select("id", { count: "exact", head: true }).ilike("source", "gnews%").gte("published_at", since12h),
-      db.from("news_items").select("id", { count: "exact", head: true }).ilike("source", "reddit:%").gte("published_at", since12h),
       db.from("news_items").select("id", { count: "exact", head: true }).not("source", "in", "(guardian)").not("source", "ilike", "gnews%").not("source", "ilike", "reddit:%").gte("published_at", since12h),
       // Scraper: last run status + timestamps for freshness
       db.from("scraper_runs")
@@ -113,8 +103,6 @@ export async function GET() {
       db.from("thread_posts").select("id", { count: "exact", head: true }).gte("created_at", since48h),
       db.from("news_items").select("published_at").order("published_at", { ascending: false }).limit(1).maybeSingle(),
       db.from("news_items").select("published_at").eq("source", "guardian").order("published_at", { ascending: false }).limit(1).maybeSingle(),
-      db.from("news_items").select("published_at").ilike("source", "gnews%").order("published_at", { ascending: false }).limit(1).maybeSingle(),
-      db.from("news_items").select("published_at").ilike("source", "reddit:%").order("published_at", { ascending: false }).limit(1).maybeSingle(),
       db
         .from("news_items")
         .select("published_at")
@@ -174,8 +162,6 @@ export async function GET() {
     const last_at = {
       ingest: lastIngestRow.data?.published_at ?? null,
       guardian_api: lastGuardianRow.data?.published_at ?? null,
-      gnews: lastGnewsRow.data?.published_at ?? null,
-      reddit: lastRedditRow.data?.published_at ?? null,
       rss: lastRssRow.data?.published_at ?? null,
       scraper: scraperAt,
       oracle: lastOracleRow.data?.created_at ?? null,
@@ -186,8 +172,6 @@ export async function GET() {
     return NextResponse.json({
       ingest: ingestOk ? "online" : "degraded",
       guardian_api: stat(guardianRecent.count),
-      gnews: stat(gnewsRecent.count),
-      reddit: stat(redditRecent.count),
       rss: stat(rssRecent.count),
       scraper: scraperOk ? "online" : scraperStatus === "failed" ? "error" : scraperStatus === "running" ? "stalled" : "stale",
       feed_updated_at: lastStoredArticle.data?.created_at ?? null,
@@ -203,8 +187,6 @@ export async function GET() {
     return NextResponse.json({
       ingest: "unknown",
       guardian_api: "unknown",
-      gnews: "unknown",
-      reddit: "unknown",
       rss: "unknown",
       scraper: "unknown",
       oracle: "unknown",

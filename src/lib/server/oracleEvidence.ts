@@ -3,6 +3,7 @@ import { SYSTEM_ORACLE_ENTITIES } from "@/lib/prompts";
 import { searchBrave, type BraveResult } from "@/lib/braveSearch";
 import { buildBraveQuery } from "@/lib/braveNodeQuery";
 import { researchTopic, type ResearchFinding } from "@/lib/server/articleResearch";
+import { ProviderRefusedError } from "@/lib/server/providerStatus";
 import { searchReferenceDocumentsByKeywords, type ReferenceDocumentHit } from "@/lib/server/referenceDocuments";
 import type { NodeType } from "@/types";
 
@@ -80,6 +81,8 @@ async function extractEntities(apiKey: string, title: string, articleLine: strin
 
     return { entities, keywords, topic: cleanLine(raw.topic, 120) || fallback.topic };
   } catch (error) {
+    // No credit: stop here, before the searches are paid for as well.
+    if (error instanceof ProviderRefusedError) throw error;
     // Retrieval is an enhancement: a failed extraction must still leave a usable graph.
     console.warn("[oracleEvidence] entity extraction skipped:", error instanceof Error ? error.message : error);
     return fallback;
