@@ -177,6 +177,7 @@ export function injectInternalLinks(
       `- [Investigation reports](${site}/blog) — AI deep-dives on cover-ups, UAP, and declassified programs`,
       `- [UAP files](${site}/uap) — documented sighting archive`,
       `- [Seismic monitor](${site}/seismic) — live USGS + EMSC earthquake catalog`,
+      `- [Storm monitor](${site}/storms) — tropical cyclones worldwide and US tornado alerts`,
       `- [Investigation Board](${site}/guide) — interactive Oracle graph per story`,
     );
   }
