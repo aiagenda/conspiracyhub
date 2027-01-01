@@ -16,9 +16,6 @@ export const ARTICLE_CANONICAL_SLUG: Record<string, string> = {
   "cia-mkultra-declassified-documents-reveal-mptkdb8k": "cia-mkultra-declassified-documents-mszoxzk6",
   "cia-mkultra-declassified-documents-mpass2wq": "cia-mkultra-declassified-documents-mszoxzk6",
   "unveiling-mkultra-declassified-fbi-files-impact-mp9j1edj": "cia-mkultra-declassified-documents-mszoxzk6",
-  // PRISM — the URL search referrers actually land on.
-  "project-prism-mass-surveillance-snowden-revelations-mqzaaict": "project-prism-mass-surveillance-snowden-revelations-mp9j1p75",
-  "project-prism-mass-surveillance-snowden-documents-mqf49pqv": "project-prism-mass-surveillance-snowden-revelations-mp9j1p75",
   // CIA reading room — the URL with a Search Console click.
   "cia-electronic-reading-room-impact-mv5750qy": "cia-electronic-reading-room-secrets-mr1uh1fx",
   "cia-electronic-reading-room-secrets-mr7z37k9": "cia-electronic-reading-room-secrets-mr1uh1fx",
@@ -110,4 +107,19 @@ export const ARTICLE_CANONICAL_SLUG: Record<string, string> = {
 export function canonicalArticleSlug(slug: string): string | null {
   const target = ARTICLE_CANONICAL_SLUG[slug];
   return target && target !== slug ? target : null;
+}
+
+/** Articles whose subject is covered by a permanent dossier instead. */
+export const ARTICLE_DOSSIER: Record<string, string> = {
+  "project-prism-mass-surveillance-snowden-revelations-mp9j1p75": "prism",
+  "project-prism-mass-surveillance-snowden-revelations-mqzaaict": "prism",
+  "project-prism-mass-surveillance-snowden-documents-mqf49pqv": "prism",
+};
+
+/** Where an old article address leads, or null when the article has its own page. */
+export function articleRedirectPath(slug: string): string | null {
+  const dossier = ARTICLE_DOSSIER[slug];
+  if (dossier) return `/dossiers/${dossier}`;
+  const article = canonicalArticleSlug(slug);
+  return article ? `/blog/${article}` : null;
 }
