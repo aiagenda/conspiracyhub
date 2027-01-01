@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { ARTICLE_CANONICAL_SLUG } from "@/lib/articleRedirects";
 import { TOPICS } from "@/lib/topics";
+import { DOSSIERS, DOSSIER_UPDATED } from "@/lib/dossiers";
 import { SHOW_COMMUNITY } from "@/lib/featureFlags";
 
 export const revalidate = 3600; // rebuild sitemap every hour
@@ -13,6 +14,7 @@ const SITE_URL = getSiteUrl();
 const STATIC_ROUTES: MetadataRoute.Sitemap = [
   ...["/ai", "/topics", "/data", "/about", ...TOPICS.map(t => `/topics/${t.slug}`)].map(path => ({ url: `${SITE_URL}${path}`, changeFrequency: "weekly" as const, priority: 0.7 })),
   { url: SITE_URL, changeFrequency: "hourly", priority: 1.0 },
+  ...["/dossiers", ...DOSSIERS.map(({ slug }) => `/dossiers/${slug}`)].map(path => ({ url: `${SITE_URL}${path}`, lastModified: new Date(DOSSIER_UPDATED), changeFrequency: "monthly" as const, priority: 0.9 })),
   { url: `${SITE_URL}/uap`, changeFrequency: "daily", priority: 0.9 },
   ...(SHOW_COMMUNITY
     ? [{ url: `${SITE_URL}/community`, changeFrequency: "hourly" as const, priority: 0.85 }]

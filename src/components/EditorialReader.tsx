@@ -19,7 +19,7 @@ import type { VoteTheoryChip } from "@/lib/oracleVoteTheories";
 type Source = { title: string; url: string; description?: string };
 type Annotation = { text: string; category: string; note: string; severity?: string };
 type Props = {
-  item: NewsItem; body?: string; markdown?: string; sources?: Source[];
+  item: NewsItem; body?: string; markdown?: string; sources?: Source[]; dossiers?: Array<{ slug: string; name: string }>;
   generatedSlug?: string; initialChatOpen?: boolean; voteTheories?: VoteTheoryChip[];
   boardHref?: string;
   hypothesis?: boolean; bodyKind?: "source" | "summary"; updatedAt?: string; sourcePublishedAt?: string; checkedAt?: string; reviewMethod?: string;
@@ -43,7 +43,7 @@ function AnnotatedParagraph({ text, notes }: { text: string; notes: Annotation[]
   return <p>{parts}{text.slice(cursor)}</p>;
 }
 
-export default function EditorialReader({ item, body = "", markdown = "", sources = [], generatedSlug, initialChatOpen = false, voteTheories = [], hypothesis = false, bodyKind = "source", updatedAt, sourcePublishedAt, checkedAt, reviewMethod, boardHref }: Props) {
+export default function EditorialReader({ item, body = "", markdown = "", sources = [], dossiers = [], generatedSlug, initialChatOpen = false, voteTheories = [], hypothesis = false, bodyKind = "source", updatedAt, sourcePublishedAt, checkedAt, reviewMethod, boardHref }: Props) {
   const generated = Boolean(generatedSlug);
   const [chatOpen, setChatOpen] = useState(Boolean(initialChatOpen && isLiveChatEnabled()));
   const [marketsOpen, setMarketsOpen] = useState(false);
@@ -109,6 +109,7 @@ export default function EditorialReader({ item, body = "", markdown = "", source
       {showHero ? <figure className="editorial-hero"><div><Image src={item.image!} alt="" fill priority unoptimized={!canOptimizeImage(item.image!)} sizes="(max-width: 1100px) 100vw, 1100px" /></div><figcaption>Image accompanying this story{!generated && originalUrl ? <> · <a href={originalUrl} target="_blank" rel="noopener noreferrer">View original context</a></> : null}</figcaption></figure> : null}
       <div className="editorial-reading-layout">
         <div className="editorial-article-column" id="article-text">
+          {dossiers.length ? <p className="editorial-note">{dossiers.length === 1 ? "Dossier" : "Dossiers"} on this subject, with timeline and records: {dossiers.map(({ slug, name }, index) => <span key={slug}>{index ? ", " : ""}<Link className="publication-text-link" href={`/dossiers/${slug}`}>{name}</Link></span>)}</p> : null}
           {markdown ? <article className="editorial-prose"><ReactMarkdown>{markdown}</ReactMarkdown></article> : body ? <article className="editorial-prose">{body.split(/\n\n+/).filter(Boolean).map((paragraph, index) => <AnnotatedParagraph key={index} text={paragraph} notes={notes} />)}</article> : <div className="editorial-prose"><p>{item.summary || "The complete article is available from the original publisher."}</p>{originalUrl ? <a href={originalUrl} target="_blank" rel="noopener noreferrer">Read the original story ↗</a> : null}</div>}
           <section id="article-sources" className="editorial-sources" aria-labelledby="article-sources-heading"><p className="publication-eyebrow">Trace the reporting</p><h2 id="article-sources-heading">Sources & context</h2><p className="editorial-note">A source link is a starting point for checking a claim. Its inclusion does not independently verify every statement in this article.</p>{sourceRows.length ? <ol>{sourceRows.map((source, index) => { const url = safeSourceUrl(source.url); return <li key={`${source.url}-${index}`}><span className="editorial-source-number">{String(index + 1).padStart(2, "0")}</span><div>{url ? <a href={url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a> : <span>{source.title}</span>}{source.description ? <p>{source.description}</p> : null}<span className="editorial-source-domain">{url ? sourceDomain(url) : "No source URL supplied"}</span></div></li>; })}</ol> : <p className="editorial-note">No source references were supplied with this article. Treat its claims as unverified and consult independent reporting.</p>}<Link className="publication-text-link" href="/contact">Suggest a source or request a correction →</Link></section>
           <section className="editorial-next-step"><p className="publication-eyebrow">Continue the investigation</p><h2>Trace the connections.</h2><p>Explore the article’s research graph, source records, and open questions. AI connections are research leads, not proof.</p><div className="publication-actions"><Link href={investigationHref} prefetch={false} className="publication-button">Open investigation board →</Link><Link href="/topics" className="publication-text-link">Explore related topics →</Link></div></section>
