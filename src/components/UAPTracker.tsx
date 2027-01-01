@@ -6,7 +6,7 @@ import Link from "next/link";
 import * as d3 from "d3";
 import * as topojson from "topojson-client";
 import PolymarketWidget from "@/components/PolymarketWidget";
-import SiteNav from "@/components/SiteNav";
+import PublicationHeader from "@/components/PublicationHeader";
 import { CollapsibleSection, IntelExpandBar, IntelSectionChips } from "@/components/IntelAccordion";
 import { pageContentShellStyle } from "@/lib/pageShell";
 import { canOptimizeImage } from "@/lib/imageHosts";
@@ -66,7 +66,7 @@ const SIGHTING_COL = "#ffcc00";
 
 function classStyle(c:Classification) {
   const col = CLASS_COL[c]??"#5a8068";
-  return { color:col, border:`1px solid ${col}`, background:`${col}18`, padding:"2px 7px", borderRadius:2, fontSize:9, letterSpacing:1 };
+  return { color:col, border:`1px solid ${col}`, background:`${col}18`, padding:"2px 7px", borderRadius:2, fontSize:11, letterSpacing:1 };
 }
 
 function timeAgo(d: string) {
@@ -396,7 +396,7 @@ function UAPMap({
           {tooltip.kind==="incident"&&tooltip.i&&(
             <>
               <div style={{fontFamily:RAJ,fontSize:12,fontWeight:700,color:"#e8ffe8",marginBottom:3}}>{tooltip.i.name}</div>
-              <div style={{fontSize:9,color:"#5a8068",marginBottom:5}}>{tooltip.i.date} · {tooltip.i.location}</div>
+              <div style={{fontSize:11,color:"#8fb09c",marginBottom:5}}>{tooltip.i.date} · {tooltip.i.location}</div>
               <div style={{display:"flex",gap:5}}>
                 <span style={classStyle(tooltip.i.classification)}>{tooltip.i.classification}</span>
                 <span style={{...classStyle("REPORTED" as Classification),color:EVD_COL[tooltip.i.evidenceLevel],border:`1px solid ${EVD_COL[tooltip.i.evidenceLevel]}`}}>{tooltip.i.evidenceLevel}</span>
@@ -405,11 +405,11 @@ function UAPMap({
           )}
           {tooltip.kind==="sighting"&&tooltip.s&&(
             <>
-              <div style={{fontSize:8,color:SIGHTING_COL,letterSpacing:1,marginBottom:3}}>◈ NUFORC SIGHTING</div>
+              <div style={{fontSize:11,color:SIGHTING_COL,letterSpacing:1,marginBottom:3}}>◈ NUFORC SIGHTING</div>
               <div style={{fontFamily:RAJ,fontSize:12,fontWeight:700,color:"#ffe8a0",marginBottom:3}}>{tooltip.s.title}</div>
-              <div style={{fontSize:9,color:"#5a8068",marginBottom:3}}>{tooltip.s.event_date} · {tooltip.s.location_name}</div>
-              {tooltip.s.shape&&<div style={{fontSize:9,color:"#ffaa00"}}>Shape: {tooltip.s.shape}</div>}
-              <div style={{fontSize:8,color:"#3a5040",marginTop:4}}>Click to open</div>
+              <div style={{fontSize:11,color:"#8fb09c",marginBottom:3}}>{tooltip.s.event_date} · {tooltip.s.location_name}</div>
+              {tooltip.s.shape&&<div style={{fontSize:11,color:"#ffaa00"}}>Shape: {tooltip.s.shape}</div>}
+              <div style={{fontSize:11,color:"#86a593",marginTop:4}}>Click to open</div>
             </>
           )}
         </div>
@@ -519,7 +519,7 @@ function SightingDetail({ sighting, onBack, compact = false }: { sighting: Sight
   return (
     <div style={{display:"flex",flexDirection:"column",gap:12}}>
       {/* Back */}
-      <button onClick={onBack} style={{alignSelf:"flex-start",background:"transparent",border:"1px solid #1a3320",color:"#5a8068",fontFamily:FONT,fontSize:10,padding:"4px 12px",borderRadius:3,cursor:"pointer",letterSpacing:1}}>
+      <button onClick={onBack} style={{alignSelf:"flex-start",background:"transparent",border:"1px solid #1a3320",color:"#8fb09c",fontFamily:FONT,fontSize:11,padding:"4px 12px",borderRadius:3,cursor:"pointer",letterSpacing:1}}>
         ← BACK TO SIGHTINGS
       </button>
 
@@ -532,21 +532,21 @@ function SightingDetail({ sighting, onBack, compact = false }: { sighting: Sight
         )}
         <div style={{padding:"16px 20px",borderBottom:`1px solid ${SIGHTING_COL}22`,background:"rgba(255,204,0,0.04)"}}>
           <div style={{display:"flex",gap:8,marginBottom:6,flexWrap:"wrap",alignItems:"center"}}>
-            <span style={{fontSize:9,color:kind.color,border:`1px solid ${kind.color}`,padding:"1px 7px",borderRadius:2,letterSpacing:1}}>{kind.label}</span>
-            {sighting.shape&&<span style={{fontSize:9,color:"#ffaa00",border:"1px solid rgba(255,170,0,0.4)",padding:"1px 7px",borderRadius:2,letterSpacing:1}}>{sighting.shape.toUpperCase()}</span>}
-            {(sighting.has_media||imageUrl)&&<span style={{fontSize:9,color:"#00bb66",border:"1px solid rgba(0,187,102,0.4)",padding:"1px 7px",borderRadius:2,letterSpacing:1}}>PHOTO</span>}
-            {sighting.source_url&&<a href={sighting.source_url} target="_blank" rel="noreferrer" style={{marginLeft:"auto",fontSize:9,color:"#00bb66",textDecoration:"none"}}>↗ SOURCE</a>}
+            <span style={{fontSize:11,color:kind.color,border:`1px solid ${kind.color}`,padding:"1px 7px",borderRadius:2,letterSpacing:1}}>{kind.label}</span>
+            {sighting.shape&&<span style={{fontSize:11,color:"#ffaa00",border:"1px solid rgba(255,170,0,0.4)",padding:"1px 7px",borderRadius:2,letterSpacing:1}}>{sighting.shape.toUpperCase()}</span>}
+            {(sighting.has_media||imageUrl)&&<span style={{fontSize:11,color:"#00bb66",border:"1px solid rgba(0,187,102,0.4)",padding:"1px 7px",borderRadius:2,letterSpacing:1}}>PHOTO</span>}
+            {sighting.source_url&&<a href={sighting.source_url} target="_blank" rel="noreferrer" style={{marginLeft:"auto",fontSize:11,color:"#00bb66",textDecoration:"none"}}>↗ SOURCE</a>}
           </div>
           <div style={{fontFamily:RAJ,fontSize:18,fontWeight:700,color:"#ffe8a0",lineHeight:1.3,marginBottom:6}}>{sighting.title}</div>
-          <div style={{fontSize:11,color:"#5a8068",letterSpacing:1,marginBottom:8}}>
+          <div style={{fontSize:11,color:"#8fb09c",letterSpacing:1,marginBottom:8}}>
             {sighting.event_date} · {sighting.location_name}
             {sighting.duration_text&&<> · Duration: {sighting.duration_text}</>}
           </div>
           {loadingBody && (
-            <div style={{ fontSize: 10, color: "#3a5040", letterSpacing: 1, marginBottom: 10 }}>LOADING FULL REPORT…</div>
+            <div style={{ fontSize: 11, color: "#86a593", letterSpacing: 1, marginBottom: 10 }}>LOADING FULL REPORT…</div>
           )}
           {!loadingBody && isExcerpt && !showingBrief && (
-            <div style={{ fontSize: 9, color: "#ffaa00", border: "1px solid rgba(255,170,0,0.35)", padding: "6px 10px", borderRadius: 3, marginBottom: 10, letterSpacing: 0.5, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 11, color: "#ffaa00", border: "1px solid rgba(255,170,0,0.35)", padding: "6px 10px", borderRadius: 3, marginBottom: 10, letterSpacing: 0.5, lineHeight: 1.5 }}>
               Excerpt from NUFORC — open SOURCE for the original page if anything looks truncated.
             </div>
           )}
@@ -593,7 +593,7 @@ function SightingDetail({ sighting, onBack, compact = false }: { sighting: Sight
                     cursor: "pointer",
                     border: "1px solid #1a3320",
                     background: "transparent",
-                    color: "#5a8068",
+                    color: "#8fb09c",
                   }}
                 >
                   ▲ BACK TO BRIEF
@@ -637,10 +637,10 @@ function SightingDetail({ sighting, onBack, compact = false }: { sighting: Sight
             </>
           )}
           <div style={{display:"flex",gap:10,alignItems:"center",paddingTop:4,borderTop:"1px solid #1a3320"}}>
-            <button onClick={upvote} disabled={voted} style={{background:voted?"rgba(255,204,0,0.1)":"transparent",border:`1px solid ${voted?SIGHTING_COL:"#1a3320"}`,color:voted?SIGHTING_COL:"#5a8068",fontFamily:FONT,fontSize:10,padding:"4px 12px",borderRadius:3,cursor:voted?"default":"pointer",letterSpacing:1}}>
+            <button onClick={upvote} disabled={voted} style={{background:voted?"rgba(255,204,0,0.1)":"transparent",border:`1px solid ${voted?SIGHTING_COL:"#1a3320"}`,color:voted?SIGHTING_COL:"#8fb09c",fontFamily:FONT,fontSize:11,padding:"4px 12px",borderRadius:3,cursor:voted?"default":"pointer",letterSpacing:1}}>
               ▲ {upvotes}
             </button>
-            <span style={{ fontSize: 9, color: "#3a5040" }}>💬 {comments.length} comments</span>
+            <span style={{ fontSize: 11, color: "#86a593" }}>💬 {comments.length} comments</span>
           </div>
         </div>
       </div>
@@ -648,20 +648,20 @@ function SightingDetail({ sighting, onBack, compact = false }: { sighting: Sight
       {/* Comments */}
       <div style={{border:"1px solid #1a3320",borderRadius:4,background:"#090f0b",overflow:"hidden"}}>
         <div style={{padding:"10px 14px",borderBottom:"1px solid #1a3320",background:"#050c07"}}>
-          <div style={{fontFamily:FONT,fontSize:10,color:"#00bb66",letterSpacing:2}}>◈ COMMUNITY ANALYSIS ({comments.length})</div>
+          <div style={{fontFamily:FONT,fontSize:11,color:"#00bb66",letterSpacing:2}}>◈ COMMUNITY ANALYSIS ({comments.length})</div>
         </div>
         {loadingComments ? (
-          <div style={{padding:"16px",fontSize:10,color:"#3a5040",letterSpacing:1,textAlign:"center"}}>LOADING...</div>
+          <div style={{padding:"16px",fontSize:11,color:"#86a593",letterSpacing:1,textAlign:"center"}}>LOADING...</div>
         ) : (
           <>
             {comments.length === 0 && (
-              <div style={{padding:"16px",fontSize:10,color:"#3a5040",letterSpacing:1,textAlign:"center"}}>No comments yet — be the first to analyze this sighting</div>
+              <div style={{padding:"16px",fontSize:11,color:"#86a593",letterSpacing:1,textAlign:"center"}}>No comments yet — be the first to analyze this sighting</div>
             )}
             {comments.map(c => (
               <div key={c.id} style={{padding:"10px 14px",borderBottom:"1px solid #0d1a10"}}>
                 <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
                   <span style={{fontFamily:RAJ,fontSize:11,fontWeight:700,color:"#c8e8d0"}}>{c.author_name}</span>
-                  <span style={{fontSize:9,color:"#3a5040"}}>{timeAgo(c.created_at)}</span>
+                  <span style={{fontSize:11,color:"#86a593"}}>{timeAgo(c.created_at)}</span>
                 </div>
                 <ReadableProse
                   text={c.content}
@@ -673,7 +673,7 @@ function SightingDetail({ sighting, onBack, compact = false }: { sighting: Sight
                     const col = rt === "like" ? "#00ff88" : "#ff3333";
                     const count = rt === "like" ? c.likes : c.dislikes;
                     return (
-                      <button key={rt} onClick={() => reactComment(c.id, rt)} style={{display:"flex",alignItems:"center",gap:4,background:active?`${col}12`:"transparent",border:`1px solid ${active?col:"#1a3320"}`,borderRadius:3,padding:"3px 9px",color:active?col:"#3a5040",fontFamily:FONT,fontSize:9,cursor:"pointer"}}>
+                      <button key={rt} onClick={() => reactComment(c.id, rt)} style={{display:"flex",alignItems:"center",gap:4,background:active?`${col}12`:"transparent",border:`1px solid ${active?col:"#1a3320"}`,borderRadius:3,padding:"3px 9px",color:active?col:"#3a5040",fontFamily:FONT,fontSize:11,cursor:"pointer"}}>
                         {rt==="like"?"↑":"↓"} {count}
                       </button>
                     );
@@ -685,7 +685,7 @@ function SightingDetail({ sighting, onBack, compact = false }: { sighting: Sight
             <div style={{padding:"12px 14px",borderTop:"1px solid #1a3320",background:"#050c07"}}>
               <div style={{display:"flex",gap:6,marginBottom:6}}>
                 <input value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"
-                  style={{width:120,background:"#090f0b",border:"1px solid #1a3320",borderRadius:3,padding:"6px 10px",color:"#c8e8d0",fontFamily:FONT,fontSize:10,outline:"none"}} />
+                  style={{width:120,background:"#090f0b",border:"1px solid #1a3320",borderRadius:3,padding:"6px 10px",color:"#c8e8d0",fontFamily:FONT,fontSize:11,outline:"none"}} />
               </div>
               <div style={{display:"flex",gap:6}}>
                 <textarea value={text} onChange={e=>setText(e.target.value)}
@@ -759,7 +759,7 @@ function IncidentDetail({
         return (
           <div key={w} style={{padding:"4px 10px",border:`1px solid ${person?"#00bb66":"#1a3320"}`,borderRadius:3,background:person?"rgba(0,187,102,0.06)":"transparent"}}>
             <div style={{fontFamily:RAJ,fontSize:11,fontWeight:700,color:person?"#00ff88":"#c8e8d0"}}>{w}</div>
-            {person&&<div style={{fontSize:9,color:"#5a8068"}}>{person.role}</div>}
+            {person&&<div style={{fontSize:11,color:"#8fb09c"}}>{person.role}</div>}
           </div>
         );
       })}
@@ -776,7 +776,7 @@ function IncidentDetail({
               ? <a href={doc.url} target="_blank" rel="noreferrer" style={{display:"flex",gap:8,color:"#c94dff",textDecoration:"none",fontSize:11,padding:"5px 8px",border:"1px solid rgba(201,77,255,0.2)",borderRadius:3,background:"rgba(20,8,28,0.5)"}}>
                   <span style={{flexShrink:0}}>↗</span><span>{d}</span>
                 </a>
-              : <div style={{display:"flex",gap:8,color:"#5a8068",fontSize:11,padding:"4px 0"}}>
+              : <div style={{display:"flex",gap:8,color:"#8fb09c",fontSize:11,padding:"4px 0"}}>
                   <span style={{color:"#3a3040"}}>⟨{i+1}⟩</span><span>{d}</span>
                 </div>
             }
@@ -789,7 +789,7 @@ function IncidentDetail({
   const analysisBlock = (
     <div style={{border:"1px solid #1a3320",borderRadius:4,overflow:"hidden"}}>
       {!analysis&&!analyzing&&(
-        <button onClick={analyze} style={{width:"100%",padding:"12px",background:"transparent",border:"none",color:"#5a8068",fontFamily:RAJ,fontSize:12,fontWeight:700,letterSpacing:2,cursor:"pointer",textTransform:"uppercase",transition:"all 0.15s"}}
+        <button onClick={analyze} style={{width:"100%",padding:"12px",background:"transparent",border:"none",color:"#8fb09c",fontFamily:RAJ,fontSize:12,fontWeight:700,letterSpacing:2,cursor:"pointer",textTransform:"uppercase",transition:"all 0.15s"}}
           onMouseEnter={e=>{(e.currentTarget as HTMLButtonElement).style.color="#00ff88";(e.currentTarget as HTMLButtonElement).style.background="rgba(0,255,136,0.04)";}}
           onMouseLeave={e=>{(e.currentTarget as HTMLButtonElement).style.color="#5a8068";(e.currentTarget as HTMLButtonElement).style.background="transparent";}}>
           ◈ RUN ORACLE ANALYSIS ▶
@@ -797,37 +797,37 @@ function IncidentDetail({
       )}
       {analyzing&&(
         <div style={{padding:14,textAlign:"center"}}>
-          <div style={{fontSize:10,color:"#00bb66",letterSpacing:2,marginBottom:8}}>[ ANALYZING INCIDENT... ]</div>
+          <div style={{fontSize:11,color:"#00bb66",letterSpacing:2,marginBottom:8}}>[ ANALYZING INCIDENT... ]</div>
           {["> Cross-referencing CIA FOIA...","> Evaluating witness credibility...","> Pattern analysis running..."].map((l,i)=>(
-            <div key={i} style={{fontSize:10,color:"#3a5040",marginBottom:4}}>{l}</div>
+            <div key={i} style={{fontSize:11,color:"#86a593",marginBottom:4}}>{l}</div>
           ))}
         </div>
       )}
       {analysis&&(
         <div style={{padding:"12px 14px"}}>
-          <div style={{fontFamily:FONT,fontSize:9,color:"#00ff88",letterSpacing:2,marginBottom:10}}>◈ ORACLE ANALYSIS</div>
+          <div style={{fontFamily:FONT,fontSize:11,color:"#00ff88",letterSpacing:2,marginBottom:10}}>◈ ORACLE ANALYSIS</div>
           <div style={{display:"flex",gap:12,alignItems:"center",marginBottom:10}}>
             <div>
-              <div style={{fontSize:9,color:"#5a8068",letterSpacing:2,marginBottom:3}}>NON-HUMAN PROBABILITY</div>
+              <div style={{fontSize:11,color:"#8fb09c",letterSpacing:2,marginBottom:3}}>NON-HUMAN PROBABILITY</div>
               <div style={{fontFamily:RAJ,fontSize:36,fontWeight:700,color:analysis.probability>=50?"#ff3333":analysis.probability>=30?"#ffaa00":"#00bb66",lineHeight:1}}>{analysis.probability}%</div>
             </div>
             <div style={{flex:1}}>
               <div style={{height:4,background:"#1a3320",borderRadius:2,overflow:"hidden"}}>
                 <div style={{height:"100%",width:`${analysis.probability}%`,background:analysis.probability>=50?"#ff3333":analysis.probability>=30?"#ffaa00":"#00bb66",borderRadius:2}}/>
               </div>
-              <div style={{marginTop:6,fontSize:9,color:"#3a5040",letterSpacing:1,padding:"2px 7px",border:"1px solid #1a3320",borderRadius:2,display:"inline-block"}}>{analysis.verdict?.replace(/_/g," ")}</div>
+              <div style={{marginTop:6,fontSize:11,color:"#86a593",letterSpacing:1,padding:"2px 7px",border:"1px solid #1a3320",borderRadius:2,display:"inline-block"}}>{analysis.verdict?.replace(/_/g," ")}</div>
             </div>
           </div>
           <ReadableProse text={analysis.summary} softBreak style={{ fontFamily: FONT, fontSize: 11, color: "#7aaa8a", marginBottom: 10 }} />
           <div style={{padding:"8px 10px",background:"rgba(201,77,255,0.06)",border:"1px solid rgba(201,77,255,0.2)",borderRadius:3,marginBottom:10}}>
-            <div style={{fontSize:9,color:"#c94dff",letterSpacing:2,marginBottom:4}}>CONSPIRACY ANGLE</div>
-            <ReadableProse text={analysis.conspiracy_angle} softBreak style={{ fontFamily: FONT, fontSize: 10, color: "#e9b3ff" }} />
+            <div style={{fontSize:11,color:"#c94dff",letterSpacing:2,marginBottom:4}}>CONSPIRACY ANGLE</div>
+            <ReadableProse text={analysis.conspiracy_angle} softBreak style={{ fontFamily: FONT, fontSize: 11, color: "#e9b3ff" }} />
           </div>
           {analysis.key_connections?.length>0&&(
             <div>
-              <div style={{fontSize:9,color:"#5a8068",letterSpacing:2,marginBottom:6}}>KEY CONNECTIONS</div>
+              <div style={{fontSize:11,color:"#8fb09c",letterSpacing:2,marginBottom:6}}>KEY CONNECTIONS</div>
               {analysis.key_connections.map((c,i)=>(
-                <div key={i} style={{display:"flex",gap:7,color:"#7aaa8a",fontSize:10,marginBottom:4,lineHeight:1.6}}>
+                <div key={i} style={{display:"flex",gap:7,color:"#7aaa8a",fontSize:11,marginBottom:4,lineHeight:1.6}}>
                   <span style={{color:"#00bb66",flexShrink:0}}>▸</span><span>{c}</span>
                 </div>
               ))}
@@ -888,10 +888,10 @@ function IncidentDetail({
             <span style={classStyle(incident.classification)}>{incident.classification}</span>
             <span style={{...classStyle("REPORTED" as Classification),color:evdCol,border:`1px solid ${evdCol}`}}>EVIDENCE: {incident.evidenceLevel}</span>
             {incident.tags.slice(0,3).map(t=>(
-              <span key={t} style={{fontSize:9,color:"#5a8068",border:"1px solid #1a3320",padding:"1px 6px",borderRadius:2}}>{t}</span>
+              <span key={t} style={{fontSize:11,color:"#8fb09c",border:"1px solid #1a3320",padding:"1px 6px",borderRadius:2}}>{t}</span>
             ))}
           </div>
-          <div style={{fontFamily:FONT,fontSize:12,color:"#5a8068",marginBottom:8,letterSpacing:1}}>{incident.date} · {incident.location}</div>
+          <div style={{fontFamily:FONT,fontSize:12,color:"#8fb09c",marginBottom:8,letterSpacing:1}}>{incident.date} · {incident.location}</div>
           <ReadableProse text={incident.description} softBreak style={{ fontFamily: FONT, fontSize: 14, color: "#c8e8d0" }} />
         </div>
       ) : null}
@@ -904,7 +904,7 @@ function IncidentDetail({
         </CollapsibleSection>
       ) : (
         <div style={{border:"1px solid #1a3320",borderRadius:4,padding:"12px 14px",background:"#090f0b"}}>
-          <div style={{fontFamily:FONT,fontSize:9,color:"#00bb66",letterSpacing:2,marginBottom:8}}>◈ WITNESSES ({incident.witnesses.length})</div>
+          <div style={{fontFamily:FONT,fontSize:11,color:"#00bb66",letterSpacing:2,marginBottom:8}}>◈ WITNESSES ({incident.witnesses.length})</div>
           {witnessesBlock}
         </div>
       )}
@@ -916,7 +916,7 @@ function IncidentDetail({
           </CollapsibleSection>
         ) : (
           <div style={{border:"1px solid #1a3320",borderRadius:4,padding:"12px 14px",background:"#090f0b"}}>
-            <div style={{fontFamily:FONT,fontSize:9,color:"#c94dff",letterSpacing:2,marginBottom:8}}>◈ DOCUMENTS & EVIDENCE</div>
+            <div style={{fontFamily:FONT,fontSize:11,color:"#c94dff",letterSpacing:2,marginBottom:8}}>◈ DOCUMENTS & EVIDENCE</div>
             {documentsBlock}
           </div>
         )
@@ -1098,33 +1098,19 @@ export default function UAPTracker() {
       <div style={{position:"relative",zIndex:1}}>
 
         {/* NAV */}
-        <div className="ob-tracker-nav intel-page-nav" style={{height:44,background:"#050c07",borderBottom:"1px solid #1a3320",display:"flex",alignItems:"center",padding:"0 16px",gap:12}}>
-          <div className="intel-page-nav-start" style={{display:"flex",alignItems:"center",gap:8,flexShrink:0}}>
-            <Link href="/" style={{fontSize:10,color:"#5a8068",textDecoration:"none",letterSpacing:2,border:"1px solid #1a3320",padding:"4px 10px",borderRadius:3}}>← FEED</Link>
-          </div>
-          <div className="intel-page-nav-divider" style={{width:1,height:20,background:"#1a3320",flexShrink:0}}/>
-          <Link href="/" className="intel-page-nav-brand" style={{fontFamily:RAJ,fontSize:14,fontWeight:700,color:"#00ff88",letterSpacing:2,textDecoration:"none",textShadow:"0 0 14px rgba(0,255,136,0.3)",flexShrink:0}}>THE THEORIST</Link>
-          <div className="intel-page-nav-divider" style={{width:1,height:20,background:"#1a3320",flexShrink:0}}/>
-          <div className="intel-page-nav-section" style={{fontFamily:RAJ,fontSize:11,color:"#5a8068",letterSpacing:2,flexShrink:0}}>UAP INTELLIGENCE</div>
-          <div className="intel-page-nav-menu" style={{marginLeft:"auto",flexShrink:0}}>
-            <SiteNav />
-          </div>
-          <div className="ob-nav-time intel-page-nav-meta" style={{fontSize:10,color:"#3a5040",letterSpacing:1}}>
-            FOIA · PENTAGON · CONGRESS · {new Date(data.generated_at).toLocaleTimeString()}
-          </div>
-        </div>
+        <PublicationHeader section="UAP files" />
 
         <div style={pageContentShellStyle()}>
 
           {/* HEADER */}
           <div style={{marginBottom:"1.25rem",paddingBottom:"1rem",borderBottom:"1px solid #1a3320"}}>
-            <div className="page-hero-kicker" style={{fontFamily:RAJ,fontSize:10,letterSpacing:5,color:"#5a8068",marginBottom:5,textTransform:"uppercase"}}>■ UNIDENTIFIED AERIAL PHENOMENA — INTELLIGENCE DATABASE ■</div>
+            <div className="page-hero-kicker" style={{fontFamily:RAJ,fontSize:11,letterSpacing:5,color:"#8fb09c",marginBottom:5,textTransform:"uppercase"}}>■ UNIDENTIFIED AERIAL PHENOMENA — INTELLIGENCE DATABASE ■</div>
             <h1 className="page-hero-title" style={{fontFamily:RAJ,fontSize:24,fontWeight:700,color:"#00ff88",letterSpacing:2,textTransform:"uppercase",textShadow:"0 0 16px rgba(0,255,136,0.2)",margin:"0 0 4px"}}>UAP Intelligence</h1>
-            <div className="page-hero-tagline" style={{fontSize:9,color:"#3a5040",letterSpacing:2}}>
+            <div className="page-hero-tagline" style={{fontSize:11,color:"#86a593",letterSpacing:2}}>
               DECLASSIFIED DOCUMENTS · CONGRESSIONAL TESTIMONY · WHISTLEBLOWER REPORTS · LATEST NEWS
             </div>
-            <div className="uap-map-hint desktop-only" style={{fontSize:9,color:SIGHTING_COL,letterSpacing:1,marginTop:6,lineHeight:1.55}}>
-              ◈ On <strong style={{color:"#5a8068"}}>INCIDENTS</strong> the map shows curated cases + optional NUFORC overlay. On <strong style={{color:SIGHTING_COL}}>SIGHTINGS</strong> the map shows NUFORC pins only. {sightings.length} sightings in DB.
+            <div className="uap-map-hint desktop-only" style={{fontSize:11,color:SIGHTING_COL,letterSpacing:1,marginTop:6,lineHeight:1.55}}>
+              ◈ On <strong style={{color:"#8fb09c"}}>INCIDENTS</strong> the map shows curated cases + optional NUFORC overlay. On <strong style={{color:SIGHTING_COL}}>SIGHTINGS</strong> the map shows NUFORC pins only. {sightings.length} sightings in DB.
             </div>
           </div>
 
@@ -1139,7 +1125,7 @@ export default function UAPTracker() {
               {label:"LATEST NEWS",value:data.news.length,col:"#00bb66",onPress:()=>{setTab("news");}},
               {label:"NUFORC SIGHTINGS",value:sightings.length,col:SIGHTING_COL,onPress:()=>{setTab("sightings");}},
               {label:"FOIA/BLACKVAULT",value:((data as UAPData).stats?.blackvault_items??0)+((data as UAPData).stats?.muckrock_items??0),col:"#c94dff"},
-            ] as Array<{label:string;value:number;col:string;priority?:boolean;onPress?:()=>void}>).map(({label,value,col,priority,onPress})=>(
+            ] as Array<{label:string;value:number;col:string;priority?:boolean;onPress?:()=>void}>).filter((stat)=>stat.label!=="FOIA/BLACKVAULT"||stat.value>0).map(({label,value,col,priority,onPress})=>(
               <div
                 key={label}
                 className={priority ? undefined : "intel-stat-secondary"}
@@ -1154,7 +1140,7 @@ export default function UAPTracker() {
                   minWidth:0,
                 }}
               >
-                <div className="intel-stat-label" style={{fontSize:9,color:"#3a5040",letterSpacing:2,marginBottom:3}}>{label}{onPress?" · tap":""}</div>
+                <div className="intel-stat-label" style={{fontSize:11,color:"#86a593",letterSpacing:2,marginBottom:3}}>{label}{onPress?" · tap":""}</div>
                 <div className="intel-stat-value" style={{fontFamily:RAJ,fontSize:22,fontWeight:700,color:col,lineHeight:1}}>{value}</div>
               </div>
             ))}
@@ -1167,16 +1153,16 @@ export default function UAPTracker() {
               type="button"
               className="intel-map-toggle uap-map-toggle"
               onClick={()=>setMapOpen(o=>!o)}
-              style={{display:"none",width:"100%",background:"transparent",border:"1px solid #1a3320",borderRadius:3,padding:"8px 12px",color:"#5a8068",fontFamily:FONT,fontSize:10,letterSpacing:2,cursor:"pointer",textAlign:"left",marginBottom:8,alignItems:"center",gap:8}}
+              style={{display:"none",width:"100%",background:"transparent",border:"1px solid #1a3320",borderRadius:3,padding:"8px 12px",color:"#8fb09c",fontFamily:FONT,fontSize:11,letterSpacing:2,cursor:"pointer",textAlign:"left",marginBottom:8,alignItems:"center",gap:8}}
             >
               <span style={{color:"#00ff88",fontSize:11}}>{mapOpen?"▼":"▶"}</span>
               {mapOpen ? "HIDE MAP" : "◈ SHOW WORLD MAP"}
-              <span style={{marginLeft:"auto",fontSize:9,color:"#3a5040"}}>{tab==="sightings"?`${sightings.filter(s=>s.lat!=null&&s.lng!=null).length} pins`:`${data.incidents.length} incidents`}</span>
+              <span style={{marginLeft:"auto",fontSize:11,color:"#86a593"}}>{tab==="sightings"?`${sightings.filter(s=>s.lat!=null&&s.lng!=null).length} pins`:`${data.incidents.length} incidents`}</span>
             </button>
 
             {/* Desktop map header (always visible on desktop, hidden by CSS on mobile) */}
             <div className="uap-map-header desktop-only" style={{display:"flex",gap:12,alignItems:"center",marginBottom:8,flexWrap:"wrap"}}>
-              <div style={{fontFamily:FONT,fontSize:10,color:"#5a8068",letterSpacing:2}}>
+              <div style={{fontFamily:FONT,fontSize:11,color:"#8fb09c",letterSpacing:2}}>
                 {tab==="sightings"
                   ? "◈ NUFORC MAP · geocoded reports only · ZOOM: scroll/pinch or +/−"
                   : "◈ GLOBAL MAP · ZOOM: scroll/pinch or use +/− buttons"}
@@ -1184,22 +1170,22 @@ export default function UAPTracker() {
               <div style={{display:"flex",gap:8,flexWrap:"wrap",marginLeft:"auto",alignItems:"center"}}>
                 {tab==="sightings" ? (
                   <>
-                    <span style={{display:"inline-flex",alignItems:"center",gap:4,fontSize:9,color:SIGHTING_COL}}>
+                    <span style={{display:"inline-flex",alignItems:"center",gap:4,fontSize:11,color:SIGHTING_COL}}>
                       <span style={{width:8,height:8,borderRadius:"50%",background:SIGHTING_COL,display:"inline-block",boxShadow:`0 0 6px ${SIGHTING_COL}`}}/>
                       NUFORC ({sightings.filter(s=>s.lat!=null&&s.lng!=null).length} on map)
                     </span>
-                    <span style={{fontSize:8,color:"#3a5040",letterSpacing:0.5,maxWidth:200}}>Incident pins hidden here</span>
+                    <span style={{fontSize:11,color:"#86a593",letterSpacing:0.5,maxWidth:200}}>Incident pins hidden here</span>
                   </>
                 ) : (
                   <>
                     {[["#00ff88","DECLASSIFIED"],["#00bb66","CONFIRMED"],["#ffaa00","REPORTED"],["#5a8068","ALLEGED"]].map(([col,label])=>(
-                      <span key={label} style={{display:"inline-flex",alignItems:"center",gap:4,fontSize:9,color:"#5a8068"}}>
+                      <span key={label} style={{display:"inline-flex",alignItems:"center",gap:4,fontSize:11,color:"#8fb09c"}}>
                         <span style={{width:7,height:7,borderRadius:"50%",background:col,display:"inline-block"}}/>
                         {label}
                       </span>
                     ))}
                     <button type="button" onClick={()=>setShowSightings(s=>!s)}
-                      style={{display:"inline-flex",alignItems:"center",gap:4,fontSize:9,color:showSightings?SIGHTING_COL:"#3a5040",background:"transparent",border:`1px solid ${showSightings?SIGHTING_COL+"44":"#1a3320"}`,padding:"2px 8px",borderRadius:2,cursor:"pointer",letterSpacing:1}}>
+                      style={{display:"inline-flex",alignItems:"center",gap:4,fontSize:11,color:showSightings?SIGHTING_COL:"#3a5040",background:"transparent",border:`1px solid ${showSightings?SIGHTING_COL+"44":"#1a3320"}`,padding:"2px 8px",borderRadius:2,cursor:"pointer",letterSpacing:1}}>
                       <span style={{width:7,height:7,borderRadius:"50%",background:showSightings?SIGHTING_COL:"#3a5040",display:"inline-block"}}/>
                       NUFORC {showSightings?"ON":"OFF"}
                     </button>
@@ -1237,7 +1223,7 @@ export default function UAPTracker() {
               <div style={{display:"flex",gap:4,marginBottom:"1rem",flexWrap:"wrap"}}>
                 {TABS.map(t=>(
                   <button key={t.key} onClick={()=>setTab(t.key as typeof tab)}
-                    style={{fontFamily:RAJ,fontSize:11,fontWeight:700,letterSpacing:1,textTransform:"uppercase",padding:"6px 14px",borderRadius:2,cursor:"pointer",border:`1px solid ${tab===t.key?"#00bb66":"#1a3320"}`,background:tab===t.key?"rgba(0,255,136,0.06)":"transparent",color:tab===t.key?"#00ff88":"#5a8068"}}>
+                    style={{fontFamily:RAJ,fontSize:11,fontWeight:700,letterSpacing:1,textTransform:"uppercase",padding:"6px 14px",borderRadius:2,cursor:"pointer",border:`1px solid ${tab===t.key?"#00bb66":"#1a3320"}`,background:tab===t.key?"rgba(0,255,136,0.06)":"transparent",color:tab===t.key?"#00ff88":"#8fb09c"}}>
                     {t.label}
                   </button>
                 ))}
@@ -1256,9 +1242,9 @@ export default function UAPTracker() {
                         onMouseEnter={e=>{if(!isSel)(e.currentTarget as HTMLDivElement).style.borderColor=col;}}
                         onMouseLeave={e=>{if(!isSel)(e.currentTarget as HTMLDivElement).style.borderColor="#1a3320";}}>
                         <div style={{padding:"8px 12px",borderBottom:"1px solid #1a3320",display:"flex",alignItems:"center",gap:8,background:"rgba(0,0,0,0.3)"}}>
-                          <span style={{fontSize:10,color:col,border:`1px solid ${col}`,padding:"1px 7px",borderRadius:2,letterSpacing:1,fontFamily:RAJ,fontWeight:700,flexShrink:0}}>{inc.classification}</span>
-                          <span style={{fontSize:10,color:EVD_COL[inc.evidenceLevel],border:`1px solid ${EVD_COL[inc.evidenceLevel]}`,padding:"1px 7px",borderRadius:2,letterSpacing:1,fontFamily:RAJ,fontWeight:700,flexShrink:0}}>EVD: {inc.evidenceLevel}</span>
-                          <span style={{fontSize:10,color:"#3a5040",letterSpacing:1,marginLeft:"auto"}}>{inc.date}</span>
+                          <span style={{fontSize:11,color:col,border:`1px solid ${col}`,padding:"1px 7px",borderRadius:2,letterSpacing:1,fontFamily:RAJ,fontWeight:700,flexShrink:0}}>{inc.classification}</span>
+                          <span style={{fontSize:11,color:EVD_COL[inc.evidenceLevel],border:`1px solid ${EVD_COL[inc.evidenceLevel]}`,padding:"1px 7px",borderRadius:2,letterSpacing:1,fontFamily:RAJ,fontWeight:700,flexShrink:0}}>EVD: {inc.evidenceLevel}</span>
+                          <span style={{fontSize:11,color:"#86a593",letterSpacing:1,marginLeft:"auto"}}>{inc.date}</span>
                           {isSel ? (
                             <span style={{ fontSize: 12, color: col, lineHeight: 1 }}>
                               {incidentDetailLevel === "full" ? "▴" : "▾"}
@@ -1267,16 +1253,16 @@ export default function UAPTracker() {
                         </div>
                         <div style={{padding:"10px 12px"}}>
                           <div style={{fontFamily:RAJ,fontSize:15,fontWeight:700,color:"#e8ffe8",lineHeight:1.3,marginBottom:3}}>{inc.name}</div>
-                          <div style={{fontSize:11,color:"#5a8068",letterSpacing:1,marginBottom:7}}>{inc.location}</div>
+                          <div style={{fontSize:11,color:"#8fb09c",letterSpacing:1,marginBottom:7}}>{inc.location}</div>
                           <div className="uap-plain-text" style={{fontSize:12,color:"#7aaa8a",lineHeight:1.65,marginBottom:8,minWidth:0}}>{inc.description.slice(0,110)}...</div>
                           <div style={{display:"flex",gap:5,flexWrap:"wrap",alignItems:"center"}}>
-                            {inc.tags.slice(0,4).map(t=><span key={t} style={{fontSize:8,color:"#2a4030",border:"1px solid #0d1a10",padding:"1px 5px",borderRadius:1,letterSpacing:0.5}}>{t}</span>)}
-                            <Link href={`/uap/${inc.id}`} onClick={e=>e.stopPropagation()} style={{marginLeft:"auto",fontSize:9,color:col,border:`1px solid ${col}`,padding:"3px 10px",borderRadius:2,textDecoration:"none",letterSpacing:1,fontFamily:RAJ,fontWeight:700,flexShrink:0,background:`${col}10`}}>
+                            {inc.tags.slice(0,4).map(t=><span key={t} style={{fontSize:11,color:"#2a4030",border:"1px solid #0d1a10",padding:"1px 5px",borderRadius:1,letterSpacing:0.5}}>{t}</span>)}
+                            <Link href={`/uap/${inc.id}`} onClick={e=>e.stopPropagation()} style={{marginLeft:"auto",fontSize:11,color:col,border:`1px solid ${col}`,padding:"3px 10px",borderRadius:2,textDecoration:"none",letterSpacing:1,fontFamily:RAJ,fontWeight:700,flexShrink:0,background:`${col}10`}}>
                               ◈ BOARD ▶
                             </Link>
                           </div>
                           {isSel ? (
-                            <div style={{ fontSize: 9, color: "#3a5040", letterSpacing: 1.5, marginTop: 8, textAlign: "right" }}>
+                            <div style={{ fontSize: 11, color: "#86a593", letterSpacing: 1.5, marginTop: 8, textAlign: "right" }}>
                               {incidentDetailLevel === "full" ? "TAP TO CLOSE" : "TAP TO EXPAND"}
                             </div>
                           ) : null}
@@ -1304,15 +1290,15 @@ export default function UAPTracker() {
               {/* SIGHTINGS TAB */}
               {tab==="sightings"&&(
                 <div>
-                  <div style={{marginBottom:12,fontSize:9,color:"#5a8068",letterSpacing:1}}>
+                  <div style={{marginBottom:12,fontSize:11,color:"#8fb09c",letterSpacing:1}}>
                     Source: NUFORC · Map shows geocoded pins · Select a row or map pin for details
                   </div>
 
-                  {sightingsLoading&&<div style={{textAlign:"center",padding:"2rem",fontSize:10,color:"#3a5040",letterSpacing:2}}>LOADING SIGHTINGS...</div>}
+                  {sightingsLoading&&<div style={{textAlign:"center",padding:"2rem",fontSize:11,color:"#86a593",letterSpacing:2}}>LOADING SIGHTINGS...</div>}
                   {!sightingsLoading&&sightings.length===0&&(
-                    <div style={{textAlign:"center",padding:"3rem",fontSize:10,color:"#3a5040",letterSpacing:2}}>
+                    <div style={{textAlign:"center",padding:"3rem",fontSize:11,color:"#86a593",letterSpacing:2}}>
                       NO SIGHTINGS YET<br/>
-                      <span style={{fontSize:9,color:"#2a4030"}}>Data is updated from the admin scraper schedule.</span>
+                      <span style={{fontSize:11,color:"#2a4030"}}>Data is updated from the admin scraper schedule.</span>
                     </div>
                   )}
                   <div style={{display:"flex",flexDirection:"column",gap:8}}>
@@ -1326,17 +1312,17 @@ export default function UAPTracker() {
                           onMouseEnter={e=>{if(!isSel){(e.currentTarget as HTMLDivElement).style.borderColor=`${SIGHTING_COL}66`;(e.currentTarget as HTMLDivElement).style.background="rgba(255,204,0,0.04)";}}}
                           onMouseLeave={e=>{if(!isSel){(e.currentTarget as HTMLDivElement).style.borderColor=`${SIGHTING_COL}22`;(e.currentTarget as HTMLDivElement).style.background="#090f0b";}}}>
                           <div style={{padding:"8px 12px",borderBottom:`1px solid ${SIGHTING_COL}11`,background:"rgba(255,204,0,0.02)",display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
-                            <span style={{fontSize:9,color:sk.color,border:`1px solid ${sk.color}66`,padding:"1px 7px",borderRadius:2,letterSpacing:1}}>{sk.label}</span>
-                            {s.shape&&<span style={{fontSize:9,color:"#ffaa00",border:"1px solid rgba(255,170,0,0.3)",padding:"1px 6px",borderRadius:2}}>{s.shape.toUpperCase()}</span>}
-                            {(s.has_media||s.image_url)&&<span style={{fontSize:9,color:"#00bb66",border:"1px solid rgba(0,187,102,0.35)",padding:"1px 6px",borderRadius:2}}>PHOTO</span>}
-                            <span style={{fontSize:9,color:"#3a5040",letterSpacing:1,marginLeft:"auto"}}>{s.event_date??""}</span>
+                            <span style={{fontSize:11,color:sk.color,border:`1px solid ${sk.color}66`,padding:"1px 7px",borderRadius:2,letterSpacing:1}}>{sk.label}</span>
+                            {s.shape&&<span style={{fontSize:11,color:"#ffaa00",border:"1px solid rgba(255,170,0,0.3)",padding:"1px 6px",borderRadius:2}}>{s.shape.toUpperCase()}</span>}
+                            {(s.has_media||s.image_url)&&<span style={{fontSize:11,color:"#00bb66",border:"1px solid rgba(0,187,102,0.35)",padding:"1px 6px",borderRadius:2}}>PHOTO</span>}
+                            <span style={{fontSize:11,color:"#86a593",letterSpacing:1,marginLeft:"auto"}}>{s.event_date??""}</span>
                             {isSel ? <span style={{ fontSize: 12, color: SIGHTING_COL, lineHeight: 1 }}>▾</span> : null}
                           </div>
                           <div style={{padding:"10px 12px"}}>
                             <div style={{fontFamily:RAJ,fontSize:14,fontWeight:700,color:"#ffe8a0",lineHeight:1.3,marginBottom:3}}>{s.title}</div>
-                            <div style={{fontSize:11,color:"#5a8068",letterSpacing:1,marginBottom:6}}>{s.location_name}</div>
+                            <div style={{fontSize:11,color:"#8fb09c",letterSpacing:1,marginBottom:6}}>{s.location_name}</div>
                             <div style={{fontSize:11,color:"#7aaa8a",lineHeight:1.6,marginBottom:6}}>{sightingPreview(s.description)}</div>
-                            <div style={{display:"flex",gap:10,fontSize:9,color:"#3a5040"}}>
+                            <div style={{display:"flex",gap:10,fontSize:11,color:"#86a593"}}>
                               <span>▲ {s.upvotes}</span>
                               <span>💬 {s.comment_count}</span>
                               {s.source_url&&<a href={s.source_url} target="_blank" rel="noreferrer" onClick={e=>e.stopPropagation()} style={{color:"#00bb66",textDecoration:"none",marginLeft:"auto"}}>↗ NUFORC</a>}
@@ -1361,14 +1347,14 @@ export default function UAPTracker() {
                   {data.people.map(p=>(
                     <div key={p.id} style={{border:"1px solid #1a3320",borderRadius:4,padding:"11px 13px",background:"#090f0b"}}>
                       <div style={{fontFamily:RAJ,fontSize:13,fontWeight:700,color:"#00ff88",marginBottom:2}}>{p.name}</div>
-                      <div style={{fontSize:9,color:"#5a8068",letterSpacing:1,marginBottom:5}}>{p.role}</div>
-                      <div style={{fontSize:9,color:"#3a5040",marginBottom:6}}>CLEARANCE: <span style={{color:"#ffaa00"}}>{p.clearance}</span></div>
-                      <div style={{fontFamily:FONT,fontSize:10,color:"#7aaa8a",lineHeight:1.6,marginBottom:8}}>{p.bio.slice(0,150)}...</div>
+                      <div style={{fontSize:11,color:"#8fb09c",letterSpacing:1,marginBottom:5}}>{p.role}</div>
+                      <div style={{fontSize:11,color:"#86a593",marginBottom:6}}>CLEARANCE: <span style={{color:"#ffaa00"}}>{p.clearance}</span></div>
+                      <div style={{fontFamily:FONT,fontSize:11,color:"#7aaa8a",lineHeight:1.6,marginBottom:8}}>{p.bio.slice(0,150)}...</div>
                       {p.linkedIncidents.length>0&&(
                         <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
                           {p.linkedIncidents.map(id=>{
                             const inc=data.incidents.find(i=>i.id===id);
-                            return inc?<span key={id} onClick={()=>{setSelected(inc);setTab("incidents");}} style={{fontSize:8,color:"#00bb66",border:"1px solid rgba(0,187,102,0.3)",padding:"1px 6px",borderRadius:2,cursor:"pointer"}}>{inc.name.split("/")[0].trim()}</span>:null;
+                            return inc?<span key={id} onClick={()=>{setSelected(inc);setTab("incidents");}} style={{fontSize:11,color:"#00bb66",border:"1px solid rgba(0,187,102,0.3)",padding:"1px 6px",borderRadius:2,cursor:"pointer"}}>{inc.name.split("/")[0].trim()}</span>:null;
                           })}
                         </div>
                       )}
@@ -1385,18 +1371,18 @@ export default function UAPTracker() {
                       <div style={{flex:1}}>
                         <div style={{display:"flex",gap:8,marginBottom:4,alignItems:"center"}}>
                           <div style={{fontFamily:RAJ,fontSize:14,fontWeight:700,color:"#ffaa00"}}>{o.name}</div>
-                          <span style={{fontSize:9,color:"#5a8068",border:"1px solid #1a3320",padding:"1px 6px",borderRadius:2}}>{o.type}</span>
-                          <span style={{fontSize:9,color:o.status==="ACTIVE"?"#00bb66":"#5a8068",border:`1px solid ${o.status==="ACTIVE"?"rgba(0,187,102,0.3)":"#1a3320"}`,padding:"1px 6px",borderRadius:2}}>{o.status}</span>
+                          <span style={{fontSize:11,color:"#8fb09c",border:"1px solid #1a3320",padding:"1px 6px",borderRadius:2}}>{o.type}</span>
+                          <span style={{fontSize:11,color:o.status==="ACTIVE"?"#00bb66":"#8fb09c",border:`1px solid ${o.status==="ACTIVE"?"rgba(0,187,102,0.3)":"#1a3320"}`,padding:"1px 6px",borderRadius:2}}>{o.status}</span>
                         </div>
-                        <div style={{fontFamily:RAJ,fontSize:11,color:"#5a8068",marginBottom:6}}>{o.fullName} · Est. {o.founded}</div>
+                        <div style={{fontFamily:RAJ,fontSize:11,color:"#8fb09c",marginBottom:6}}>{o.fullName} · Est. {o.founded}</div>
                         <ReadableProse
                           text={o.description}
                           softBreak
-                          style={{ fontFamily: FONT, fontSize: 10, color: "#7aaa8a", marginBottom: 6 }}
+                          style={{ fontFamily: FONT, fontSize: 11, color: "#7aaa8a", marginBottom: 6 }}
                         />
                         <div style={{display:"flex",gap:10,alignItems:"center"}}>
-                          <span style={{fontSize:9,color:"#3a5040",letterSpacing:1}}>TRANSPARENCY: <span style={{color:o.transparency==="VERY LOW"||o.transparency==="LOW"?"#ff3333":"#ffaa00"}}>{o.transparency}</span></span>
-                          <a href={o.url} target="_blank" rel="noreferrer" style={{fontSize:9,color:"#00bb66",textDecoration:"none",marginLeft:"auto"}}>↗ official site</a>
+                          <span style={{fontSize:11,color:"#86a593",letterSpacing:1}}>TRANSPARENCY: <span style={{color:o.transparency==="VERY LOW"||o.transparency==="LOW"?"#ff3333":"#ffaa00"}}>{o.transparency}</span></span>
+                          <a href={o.url} target="_blank" rel="noreferrer" style={{fontSize:11,color:"#00bb66",textDecoration:"none",marginLeft:"auto"}}>↗ official site</a>
                         </div>
                       </div>
                     </div>
@@ -1413,19 +1399,19 @@ export default function UAPTracker() {
                       onMouseEnter={e=>{(e.currentTarget as HTMLAnchorElement).style.borderColor="rgba(201,77,255,0.5)";}}
                       onMouseLeave={e=>{(e.currentTarget as HTMLAnchorElement).style.borderColor="rgba(201,77,255,0.2)";}}>
                       <div style={{display:"flex",gap:8,marginBottom:5,alignItems:"center",flexWrap:"wrap"}}>
-                        <span style={{fontSize:9,color:"#c94dff",letterSpacing:1}}>{d.year}</span>
-                        <span style={{fontSize:9,color:"#5a8068",border:"1px solid #1a3320",padding:"1px 6px",borderRadius:2}}>{d.type}</span>
-                        <span style={{fontSize:9,color:d.classification==="DECLASSIFIED"||d.classification==="PUBLIC"?"#00bb66":"#ffaa00",border:"1px solid currentColor",padding:"1px 6px",borderRadius:2,opacity:0.8}}>{d.classification}</span>
+                        <span style={{fontSize:11,color:"#c94dff",letterSpacing:1}}>{d.year}</span>
+                        <span style={{fontSize:11,color:"#8fb09c",border:"1px solid #1a3320",padding:"1px 6px",borderRadius:2}}>{d.type}</span>
+                        <span style={{fontSize:11,color:d.classification==="DECLASSIFIED"||d.classification==="PUBLIC"?"#00bb66":"#ffaa00",border:"1px solid currentColor",padding:"1px 6px",borderRadius:2,opacity:0.8}}>{d.classification}</span>
                         {isPursueDocument(d) && (
-                          <span style={{fontSize:9,color:"#ffaa00",border:"1px solid rgba(255,170,0,0.5)",padding:"1px 6px",borderRadius:2,fontWeight:700,letterSpacing:1}}>◈ PURSUE</span>
+                          <span style={{fontSize:11,color:"#ffaa00",border:"1px solid rgba(255,170,0,0.5)",padding:"1px 6px",borderRadius:2,fontWeight:700,letterSpacing:1}}>◈ PURSUE</span>
                         )}
-                        <span style={{marginLeft:"auto",fontSize:9,color:"#c94dff"}}>↗ VIEW</span>
+                        <span style={{marginLeft:"auto",fontSize:11,color:"#c94dff"}}>↗ VIEW</span>
                       </div>
                       <div style={{fontFamily:RAJ,fontSize:13,fontWeight:700,color:"#e9b3ff",marginBottom:5}}>{d.name}</div>
                       <ReadableProse
                         text={d.description}
                         softBreak
-                        style={{ fontFamily: FONT, fontSize: 10, color: "#7a5a88" }}
+                        style={{ fontFamily: FONT, fontSize: 11, color: "#7a5a88" }}
                       />
                     </a>
                   ))}
@@ -1435,8 +1421,8 @@ export default function UAPTracker() {
               {/* NEWS TAB */}
               {tab==="news"&&(
                 <div style={{display:"flex",flexDirection:"column",gap:6}}>
-                  <div style={{fontSize:9,color:"#5a8068",letterSpacing:2,marginBottom:4}}>LATEST UAP NEWS · NEWEST FIRST · UPDATED {new Date(data.generated_at).toLocaleTimeString()}</div>
-                  {data.news.length===0&&<div style={{color:"#3a5040",fontSize:11,padding:16,textAlign:"center"}}>No headlines available.</div>}
+                  <div style={{fontSize:11,color:"#8fb09c",letterSpacing:2,marginBottom:4}}>LATEST UAP NEWS · NEWEST FIRST · UPDATED {new Date(data.generated_at).toLocaleTimeString()}</div>
+                  {data.news.length===0&&<div style={{color:"#86a593",fontSize:11,padding:16,textAlign:"center"}}>No headlines available.</div>}
                   {sortByPubDateDesc(data.news).map((n,i)=>{
                     const typeCol = n.type==="foia"?"#c94dff":n.type==="report"?"#ff3333":n.type==="social"?"#ffaa00":"#00bb66";
                     return (
@@ -1445,9 +1431,9 @@ export default function UAPTracker() {
                       onMouseEnter={e=>{(e.currentTarget as HTMLAnchorElement).style.borderColor=typeCol;}}
                       onMouseLeave={e=>{(e.currentTarget as HTMLAnchorElement).style.borderColor=n.type==="foia"?"rgba(201,77,255,0.2)":n.type==="report"?"rgba(255,51,51,0.2)":"#1a3320";}}>
                       <div style={{display:"flex",gap:6,marginBottom:5,alignItems:"center"}}>
-                        <span style={{fontSize:8,color:typeCol,border:`1px solid ${typeCol}`,padding:"1px 5px",borderRadius:2,letterSpacing:1,textTransform:"uppercase",flexShrink:0}}>{n.type==="foia"?"FOIA":n.type==="report"?"OFFICIAL":n.type==="social"?"COMMUNITY":"NEWS"}</span>
-                        <span style={{fontSize:9,color:"#5a8068",letterSpacing:1}}>{n.source}</span>
-                        <span style={{fontSize:9,color:"#3a5040",marginLeft:"auto"}}>{n.pubDate?new Date(n.pubDate).toLocaleDateString():""}</span>
+                        <span style={{fontSize:11,color:typeCol,border:`1px solid ${typeCol}`,padding:"1px 5px",borderRadius:2,letterSpacing:1,textTransform:"uppercase",flexShrink:0}}>{n.type==="foia"?"FOIA":n.type==="report"?"OFFICIAL":n.type==="social"?"COMMUNITY":"NEWS"}</span>
+                        <span style={{fontSize:11,color:"#8fb09c",letterSpacing:1}}>{n.source}</span>
+                        <span style={{fontSize:11,color:"#86a593",marginLeft:"auto"}}>{n.pubDate?new Date(n.pubDate).toLocaleDateString():""}</span>
                       </div>
                       <div style={{fontFamily:RAJ,fontSize:12,fontWeight:700,color:"#c8e8d0",lineHeight:1.35}}>{n.title}</div>
                     </a>
@@ -1464,10 +1450,10 @@ export default function UAPTracker() {
                   <div style={{padding:"10px 14px",marginBottom:"0.75rem",border:"1px solid #1a3320",borderRadius:4,background:"#090f0b"}}>
                     <div style={{fontFamily:RAJ,fontSize:17,fontWeight:700,color:"#e8ffe8",marginBottom:6}}>{selected.name}</div>
                     <div style={{display:"flex",gap:6,marginBottom:6,flexWrap:"wrap"}}>
-                      <span style={{fontSize:10,color:CLASS_COL[selected.classification as Classification]??"#5a8068",border:`1px solid ${CLASS_COL[selected.classification as Classification]??"#5a8068"}`,padding:"2px 8px",borderRadius:2,fontFamily:RAJ,fontWeight:700}}>{selected.classification}</span>
-                      <span style={{fontSize:10,color:EVD_COL[selected.evidenceLevel],border:`1px solid ${EVD_COL[selected.evidenceLevel]}`,padding:"2px 8px",borderRadius:2,fontFamily:RAJ,fontWeight:700}}>EVIDENCE: {selected.evidenceLevel}</span>
+                      <span style={{fontSize:11,color:CLASS_COL[selected.classification as Classification]??"#8fb09c",border:`1px solid ${CLASS_COL[selected.classification as Classification]??"#5a8068"}`,padding:"2px 8px",borderRadius:2,fontFamily:RAJ,fontWeight:700}}>{selected.classification}</span>
+                      <span style={{fontSize:11,color:EVD_COL[selected.evidenceLevel],border:`1px solid ${EVD_COL[selected.evidenceLevel]}`,padding:"2px 8px",borderRadius:2,fontFamily:RAJ,fontWeight:700}}>EVIDENCE: {selected.evidenceLevel}</span>
                     </div>
-                    <div style={{fontSize:12,color:"#5a8068",letterSpacing:1,marginBottom:8}}>{selected.date} · {selected.location}</div>
+                    <div style={{fontSize:12,color:"#8fb09c",letterSpacing:1,marginBottom:8}}>{selected.date} · {selected.location}</div>
                     <Link href={`/uap/${selected.id}`} style={{display:"block",padding:"10px",background:"rgba(0,255,136,0.06)",border:"1px solid #00bb66",borderRadius:3,textAlign:"center",textDecoration:"none",fontFamily:RAJ,fontSize:13,fontWeight:700,color:"#00ff88",letterSpacing:2}}>
                       ◈ OPEN INVESTIGATION BOARD ▶
                     </Link>
@@ -1479,17 +1465,17 @@ export default function UAPTracker() {
                 <SightingDetail sighting={selectedSighting} onBack={() => setSelectedSighting(null)} compact />
               )}
               {tab==="sightings"&&!selectedSighting&&(
-                <div style={{border:`1px solid ${SIGHTING_COL}33`,borderRadius:4,padding:"1.5rem",textAlign:"center",color:"#5a6030",fontSize:10,letterSpacing:2,background:"rgba(255,204,0,0.02)"}}>
+                <div style={{border:`1px solid ${SIGHTING_COL}33`,borderRadius:4,padding:"1.5rem",textAlign:"center",color:"#5a6030",fontSize:11,letterSpacing:2,background:"rgba(255,204,0,0.02)"}}>
                   <div style={{color:SIGHTING_COL,fontSize:20,marginBottom:10}}>◈</div>
                   SELECT A SIGHTING<br/>FROM THE LIST OR MAP
-                  <div style={{fontSize:9,color:"#3a5040",marginTop:8}}>This tab: map shows <span style={{color:SIGHTING_COL}}>NUFORC</span> only (geocoded).<br/>Incident pins return on the INCIDENTS tab.</div>
+                  <div style={{fontSize:11,color:"#86a593",marginTop:8}}>This tab: map shows <span style={{color:SIGHTING_COL}}>NUFORC</span> only (geocoded).<br/>Incident pins return on the INCIDENTS tab.</div>
                 </div>
               )}
               {tab==="news"&&(
-                <div style={{border:"1px solid #1a3320",borderRadius:4,padding:"1.5rem",textAlign:"center",color:"#3a5040",fontSize:10,letterSpacing:2,background:"rgba(0,255,136,0.02)"}}>
+                <div style={{border:"1px solid #1a3320",borderRadius:4,padding:"1.5rem",textAlign:"center",color:"#86a593",fontSize:11,letterSpacing:2,background:"rgba(0,255,136,0.02)"}}>
                   <div style={{color:"#00bb66",fontSize:20,marginBottom:10}}>◈</div>
                   LATEST HEADLINES<br/>FROM GOOGLE NEWS · FOIA · REDDIT
-                  <div style={{fontSize:9,color:"#3a5040",marginTop:10,lineHeight:1.65}}>
+                  <div style={{fontSize:11,color:"#86a593",marginTop:10,lineHeight:1.65}}>
                     Sorted newest first. Open a link in a new tab, or explore curated cases and NUFORC reports below.
                   </div>
                   <button type="button" onClick={()=>setTab("incidents")} style={{display:"block",margin:"12px auto 4px",fontFamily:RAJ,fontSize:11,fontWeight:700,color:"#00bb66",background:"transparent",border:"1px solid #00bb66",borderRadius:3,padding:"5px 14px",cursor:"pointer",letterSpacing:2}}>VIEW INCIDENTS ▶</button>
@@ -1497,7 +1483,7 @@ export default function UAPTracker() {
                 </div>
               )}
               {tab!=="incidents"&&tab!=="sightings"&&tab!=="news"&&(
-                <div style={{border:"1px solid #1a3320",borderRadius:4,padding:"1.5rem",textAlign:"center",color:"#3a5040",fontSize:10,letterSpacing:2}}>
+                <div style={{border:"1px solid #1a3320",borderRadius:4,padding:"1.5rem",textAlign:"center",color:"#86a593",fontSize:11,letterSpacing:2}}>
                   SELECT AN INCIDENT<br/>FROM THE MAP OR LIST
                   <button type="button" onClick={()=>setTab("incidents")} style={{display:"block",margin:"12px auto 0",fontFamily:RAJ,fontSize:11,fontWeight:700,color:"#00bb66",background:"transparent",border:"1px solid #00bb66",borderRadius:3,padding:"5px 14px",cursor:"pointer",letterSpacing:2}}>VIEW INCIDENTS ▶</button>
                 </div>

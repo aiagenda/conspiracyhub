@@ -53,12 +53,12 @@ function BoardMarketCard({ m }: { m: PM }) {
           <span style={{ fontFamily: RAJ, fontSize: 15, fontWeight: 700, color: "#00ff88" }}>{m.yesPrice}¢</span>
           <span style={{ fontFamily: RAJ, fontSize: 15, fontWeight: 700, color: "#ff6b6b" }}>{m.noPrice}¢</span>
         </div>
-        <span style={{ fontFamily: FONT, fontSize: 8, color: "#5a4a68", letterSpacing: 1 }}>
+        <span style={{ fontFamily: FONT, fontSize: 11, color: "#5a4a68", letterSpacing: 1 }}>
           VOL {fmt(m.volume)}
           {m.endDate ? ` · ${days(m.endDate)}` : ""}
         </span>
       </div>
-      <div style={{ fontFamily: FONT, fontSize: 7, letterSpacing: 1.5, color: yesWins ? "#4a8060" : "#805050" }}>
+      <div style={{ fontFamily: FONT, fontSize: 11, letterSpacing: 1.5, color: yesWins ? "#4a8060" : "#805050" }}>
         LEANS {yesWins ? "YES" : "NO"} · OPEN ON POLYMARKET ↗
       </div>
     </a>
@@ -127,7 +127,7 @@ function PolymarketFetch({ q, variant }: { q: string; variant: "board" | "sideba
             animation: "bannerDot 0.9s step-end infinite",
           }}
         />
-        <span style={{ fontFamily: FONT, fontSize: variant === "board" ? 8 : 9, color: "#5a8068", letterSpacing: 2 }}>
+        <span style={{ fontFamily: FONT, fontSize: variant === "board" ? 8 : 9, color: "#8fb09c", letterSpacing: 2 }}>
           CHECKING POLYMARKET…
         </span>
       </div>
@@ -151,7 +151,7 @@ function PolymarketFetch({ q, variant }: { q: string; variant: "board" | "sideba
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
             <span style={{ width: 5, height: 5, borderRadius: "50%", background: "#c94dff", flexShrink: 0 }} />
-            <span style={{ fontFamily: FONT, fontSize: 8, color: "#7a6088", letterSpacing: 1.5 }}>
+            <span style={{ fontFamily: FONT, fontSize: 11, color: "#7a6088", letterSpacing: 1.5 }}>
               Polymarket odds — <span style={{ color: "#c94dff" }}>PRO</span>
             </span>
           </div>
@@ -159,7 +159,7 @@ function PolymarketFetch({ q, variant }: { q: string; variant: "board" | "sideba
             href="/account"
             style={{
               fontFamily: RAJ,
-              fontSize: 9,
+              fontSize: 11,
               fontWeight: 700,
               letterSpacing: 2,
               color: "#c94dff",
@@ -180,10 +180,10 @@ function PolymarketFetch({ q, variant }: { q: string; variant: "board" | "sideba
       <div style={{ border: "1px solid rgba(201,77,255,0.25)", borderRadius: 4, overflow: "hidden", background: "rgba(20,8,28,0.5)", padding: "10px 14px", display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#c94dff", flexShrink: 0 }} />
         <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: FONT, fontSize: 9, color: "#c94dff", letterSpacing: 2, marginBottom: 3 }}>◈ POLYMARKET REAL-TIME ODDS</div>
-          <div style={{ fontFamily: FONT, fontSize: 9, color: "#5a8068", letterSpacing: 1 }}>Live prediction markets — PRO feature</div>
+          <div style={{ fontFamily: FONT, fontSize: 11, color: "#c94dff", letterSpacing: 2, marginBottom: 3 }}>◈ POLYMARKET REAL-TIME ODDS</div>
+          <div style={{ fontFamily: FONT, fontSize: 11, color: "#8fb09c", letterSpacing: 1 }}>Live prediction markets — PRO feature</div>
         </div>
-        <a href="/account" style={{ fontFamily: RAJ, fontSize: 10, fontWeight: 700, letterSpacing: 2, color: "#c94dff", border: "1px solid rgba(201,77,255,0.4)", padding: "4px 10px", borderRadius: 2, textDecoration: "none", flexShrink: 0, textTransform: "uppercase" }}>UNLOCK PRO</a>
+        <a href="/account" style={{ fontFamily: RAJ, fontSize: 11, fontWeight: 700, letterSpacing: 2, color: "#c94dff", border: "1px solid rgba(201,77,255,0.4)", padding: "4px 10px", borderRadius: 2, textDecoration: "none", flexShrink: 0, textTransform: "uppercase" }}>UNLOCK PRO</a>
       </div>
     );
   }
@@ -227,23 +227,23 @@ function PolymarketFetch({ q, variant }: { q: string; variant: "board" | "sideba
             }}
           />
           <span style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ fontFamily: FONT, fontSize: 8, color: "#c94dff", letterSpacing: 2.5, textTransform: "uppercase" }}>
+            <span style={{ fontFamily: FONT, fontSize: 11, color: "#c94dff", letterSpacing: 2.5, textTransform: "uppercase" }}>
               Prediction intel
             </span>
-            <span style={{ fontFamily: FONT, fontSize: 8, color: "#4a3558", letterSpacing: 1 }}>
+            <span style={{ fontFamily: FONT, fontSize: 11, color: "#4a3558", letterSpacing: 1 }}>
               {markets.length} market{markets.length > 1 ? "s" : ""}
             </span>
             {!open && (
-              <span style={{ fontFamily: FONT, fontSize: 7, color: "#3a5040", letterSpacing: 1 }}>— expand</span>
+              <span style={{ fontFamily: FONT, fontSize: 11, color: "#86a593", letterSpacing: 1 }}>— expand</span>
             )}
           </span>
-          <span style={{ fontFamily: FONT, fontSize: 9, color: "#5a8068", flexShrink: 0 }}>{open ? "▲" : "▼"}</span>
+          <span style={{ fontFamily: FONT, fontSize: 11, color: "#8fb09c", flexShrink: 0 }}>{open ? "▲" : "▼"}</span>
           <a
             href="https://polymarket.com"
             target="_blank"
             rel="noreferrer"
             onClick={(e) => e.stopPropagation()}
-            style={{ fontSize: 7, color: "#4a3060", textDecoration: "none", letterSpacing: 1, flexShrink: 0 }}
+            style={{ fontSize: 11, color: "#4a3060", textDecoration: "none", letterSpacing: 1, flexShrink: 0 }}
           >
             polymarket ↗
           </a>
@@ -264,7 +264,7 @@ function PolymarketFetch({ q, variant }: { q: string; variant: "board" | "sideba
             {markets.map((m) => (
               <BoardMarketCard key={m.id} m={m} />
             ))}
-            <div style={{ fontFamily: FONT, fontSize: 7, color: "#2a2030", letterSpacing: 0.8, textAlign: "center", paddingTop: 2 }}>
+            <div style={{ fontFamily: FONT, fontSize: 11, color: "#2a2030", letterSpacing: 0.8, textAlign: "center", paddingTop: 2 }}>
               Not financial advice · crowd odds
             </div>
           </div>
@@ -293,22 +293,22 @@ function PolymarketFetch({ q, variant }: { q: string; variant: "board" | "sideba
       >
         <span style={{ width: 6, height: 6, marginTop: 3, borderRadius: "50%", background: "#c94dff", display: "inline-block", flexShrink: 0 }} />
         <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
-          <span style={{ fontFamily: FONT, fontSize: 9, color: "#c94dff", letterSpacing: 2 }}>
+          <span style={{ fontFamily: FONT, fontSize: 11, color: "#c94dff", letterSpacing: 2 }}>
             ◈ POLYMARKET — {markets.length} ACTIVE BET{markets.length > 1 ? "S" : ""}
           </span>
           {!open && (
-            <span style={{ fontFamily: FONT, fontSize: 8, color: "#5a8068", letterSpacing: 1, opacity: 0.92 }}>
+            <span style={{ fontFamily: FONT, fontSize: 11, color: "#8fb09c", letterSpacing: 1, opacity: 0.92 }}>
               Click to expand prediction markets
             </span>
           )}
         </span>
-        <span style={{ fontSize: 9, color: "#5a8068", flexShrink: 0 }}>{open ? "▲" : "▼"}</span>
+        <span style={{ fontSize: 11, color: "#8fb09c", flexShrink: 0 }}>{open ? "▲" : "▼"}</span>
         <a
           href="https://polymarket.com"
           target="_blank"
           rel="noreferrer"
           onClick={(e) => e.stopPropagation()}
-          style={{ fontSize: 8, color: "#5a8068", textDecoration: "none", letterSpacing: 1 }}
+          style={{ fontSize: 11, color: "#8fb09c", textDecoration: "none", letterSpacing: 1 }}
         >
           polymarket.com ↗
         </a>
@@ -327,7 +327,7 @@ function PolymarketFetch({ q, variant }: { q: string; variant: "board" | "sideba
                   target="_blank"
                   rel="noreferrer"
                   style={{
-                    fontSize: 9,
+                    fontSize: 11,
                     color: "#c94dff",
                     border: "1px solid rgba(201,77,255,0.3)",
                     padding: "2px 8px",
@@ -348,20 +348,20 @@ function PolymarketFetch({ q, variant }: { q: string; variant: "board" | "sideba
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
                 <div style={{ display: "flex", gap: 12 }}>
                   <span style={{ fontFamily: RAJ, fontSize: 16, fontWeight: 700, color: "#00ff88", lineHeight: 1 }}>
-                    {m.yesPrice}¢ <span style={{ fontSize: 9, color: "#5a8068" }}>YES</span>
+                    {m.yesPrice}¢ <span style={{ fontSize: 11, color: "#8fb09c" }}>YES</span>
                   </span>
                   <span style={{ fontFamily: RAJ, fontSize: 16, fontWeight: 700, color: "#ff3333", lineHeight: 1 }}>
-                    {m.noPrice}¢ <span style={{ fontSize: 9, color: "#5a8068" }}>NO</span>
+                    {m.noPrice}¢ <span style={{ fontSize: 11, color: "#8fb09c" }}>NO</span>
                   </span>
                 </div>
-                <span style={{ fontSize: 9, color: "#5a8068", letterSpacing: 1 }}>
+                <span style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 1 }}>
                   VOL {fmt(m.volume)}
                   {m.endDate ? ` · ${days(m.endDate)}` : ""}
                 </span>
               </div>
             </div>
           ))}
-          <div style={{ padding: "6px 12px", fontSize: 8, color: "#3a3040", letterSpacing: 1, textAlign: "center" }}>
+          <div style={{ padding: "6px 12px", fontSize: 11, color: "#3a3040", letterSpacing: 1, textAlign: "center" }}>
             Prediction market · Not financial advice
           </div>
         </div>

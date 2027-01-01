@@ -51,7 +51,7 @@ export default function UpgradeModal({
           <div style={{ fontFamily: "var(--font-raj), sans-serif", fontSize: 11, fontWeight: 700, color: "#00bb66", letterSpacing: 4, textTransform: "uppercase" }}>
             ◈ PRO ACCESS REQUIRED
           </div>
-          <button onClick={onClose} style={{ background: "transparent", border: "1px solid #1a3320", color: "#5a8068", fontFamily: "inherit", fontSize: 10, padding: "3px 8px", borderRadius: 2, cursor: "pointer" }}>✕</button>
+          <button onClick={onClose} style={{ background: "transparent", border: "1px solid #1a3320", color: "#8fb09c", fontFamily: "inherit", fontSize: 11, padding: "3px 8px", borderRadius: 2, cursor: "pointer" }}>✕</button>
         </div>
 
         <div style={{ padding: 20, display: "flex", flexDirection: "column", gap: 16 }}>
@@ -59,7 +59,7 @@ export default function UpgradeModal({
           <div style={{ fontFamily: "var(--font-raj), sans-serif", fontSize: 16, fontWeight: 700, color: "#e8ffe8", lineHeight: 1.4 }}>
             Unlock the full investigation board
           </div>
-          <div style={{ fontSize: 11, color: "#5a8068", lineHeight: 1.75 }}>
+          <div style={{ fontSize: 11, color: "#8fb09c", lineHeight: 1.75 }}>
             The free tier gives you the feed, threat scores, and 3 signal highlights per article. PRO unlocks the full investigation board, real-time Polymarket odds, URL analyzer, and unlimited Oracle access.
           </div>
 
@@ -76,7 +76,7 @@ export default function UpgradeModal({
           {/* PRICE */}
           <div style={{ padding: "14px", border: "1px solid #1a3320", borderRadius: 4, background: "rgba(0,255,136,0.02)", display: "flex", alignItems: "baseline", gap: 8 }}>
             <span style={{ fontFamily: "var(--font-raj), sans-serif", fontSize: 40, fontWeight: 700, color: "#00ff88", lineHeight: 1 }}>$7</span>
-            <span style={{ fontSize: 11, color: "#5a8068", letterSpacing: 1 }}>/month · cancel anytime</span>
+            <span style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 1 }}>/month · cancel anytime</span>
           </div>
 
           {/* CTA */}
@@ -122,7 +122,7 @@ export default function UpgradeModal({
             <div style={{ fontSize: 11, color: "#ff6b6b", lineHeight: 1.5, textAlign: "center" }}>{error}</div>
           ) : null}
 
-          <div style={{ fontSize: 9, color: "#3a5040", letterSpacing: 1, textAlign: "center" }}>
+          <div style={{ fontSize: 11, color: "#86a593", letterSpacing: 1, textAlign: "center" }}>
             SECURE CHECKOUT VIA STRIPE · 256-BIT ENCRYPTION
           </div>
         </div>

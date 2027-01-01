@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PublicationHeader from "@/components/PublicationHeader";
 import { useMemo, useState } from "react";
 import { TOOLKIT_CATEGORIES, TOOLKIT_ITEM_COUNT } from "@/lib/toolkitCatalog";
 import { pageContentShellStyle } from "@/lib/pageShell";
@@ -35,50 +36,16 @@ export default function ToolkitPageClient() {
     <div style={{ minHeight: "100vh", background: "#050c07", color: "#c8e8d0", fontFamily: FONT }}>
       <div className="scanline" />
       <div style={{ position: "relative", zIndex: 1 }}>
-        <div
-          style={{
-            height: 44,
-            background: "#050c07",
-            borderBottom: "1px solid #1a3320",
-            display: "flex",
-            alignItems: "center",
-            padding: "0 16px",
-            gap: 12,
-            flexWrap: "wrap",
-          }}
-        >
-          <Link
-            href="/"
-            style={{
-              fontSize: 10,
-              color: "#5a8068",
-              textDecoration: "none",
-              letterSpacing: 2,
-              border: "1px solid #1a3320",
-              padding: "4px 10px",
-              borderRadius: 3,
-              fontFamily: RAJ,
-              fontWeight: 700,
-            }}
-          >
-            ← FEED
-          </Link>
-          <div style={{ width: 1, height: 20, background: "#1a3320", flexShrink: 0 }} />
-          <div style={{ fontFamily: RAJ, fontSize: 14, fontWeight: 700, color: "#00ff88", letterSpacing: 2 }}>
-            THE THEORIST
-          </div>
-          <div style={{ width: 1, height: 20, background: "#1a3320", flexShrink: 0 }} />
-          <div style={{ fontFamily: RAJ, fontSize: 11, color: "#5a8068", letterSpacing: 2 }}>INVESTIGATOR TOOLKIT</div>
-        </div>
+        <PublicationHeader section="Toolkit" />
 
         <div style={pageContentShellStyle({ paddingBottom: "5rem" })}>
           <div style={{ marginBottom: "1.75rem", paddingBottom: "1.25rem", borderBottom: "1px solid #1a3320" }}>
             <div
               style={{
                 fontFamily: RAJ,
-                fontSize: 9,
+                fontSize: 11,
                 letterSpacing: 5,
-                color: "#3a5040",
+                color: "#86a593",
                 marginBottom: 6,
                 textTransform: "uppercase",
               }}
@@ -122,7 +89,7 @@ export default function ToolkitPageClient() {
               }}
             />
             {q.trim() ? (
-              <div style={{ fontSize: 11, color: "#5a8068", marginTop: 8 }}>
+              <div style={{ fontSize: 11, color: "#8fb09c", marginTop: 8 }}>
                 Showing {visibleCount} match{visibleCount === 1 ? "" : "es"}
               </div>
             ) : null}
@@ -148,7 +115,7 @@ export default function ToolkitPageClient() {
                   href={`#${cat.id}`}
                   style={{
                     fontFamily: RAJ,
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: 700,
                     letterSpacing: 1.5,
                     color: cat.accent,
@@ -184,9 +151,9 @@ export default function ToolkitPageClient() {
                 >
                   {cat.title}
                 </h2>
-                <span style={{ fontSize: 11, color: "#3a5040" }}>{cat.items.length} links</span>
+                <span style={{ fontSize: 11, color: "#86a593" }}>{cat.items.length} links</span>
               </div>
-              <p style={{ fontSize: 12, color: "#5a8068", lineHeight: 1.7, margin: "0 0 12px", maxWidth: 680 }}>
+              <p style={{ fontSize: 12, color: "#8fb09c", lineHeight: 1.7, margin: "0 0 12px", maxWidth: 680 }}>
                 {cat.subtitle}
               </p>
               {cat.disclaimer ? (
@@ -235,8 +202,8 @@ export default function ToolkitPageClient() {
                     <p style={{ fontSize: 12, color: "#9ec8ae", lineHeight: 1.65, margin: "6px 0 0" }}>{item.blurb}</p>
                     <p
                       style={{
-                        fontSize: 10,
-                        color: "#3a5040",
+                        fontSize: 11,
+                        color: "#86a593",
                         margin: "6px 0 0",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -252,7 +219,7 @@ export default function ToolkitPageClient() {
           ))}
 
           {filtered.length === 0 ? (
-            <p style={{ color: "#5a8068", fontSize: 13 }}>No tools match &ldquo;{q}&rdquo;.</p>
+            <p style={{ color: "#8fb09c", fontSize: 13 }}>No tools match &ldquo;{q}&rdquo;.</p>
           ) : null}
 
           <div
@@ -264,7 +231,7 @@ export default function ToolkitPageClient() {
               background: "rgba(0,255,136,0.03)",
             }}
           >
-            <div style={{ fontFamily: RAJ, fontSize: 11, fontWeight: 700, color: "#5a8068", letterSpacing: 2, marginBottom: 8 }}>
+            <div style={{ fontFamily: RAJ, fontSize: 11, fontWeight: 700, color: "#8fb09c", letterSpacing: 2, marginBottom: 8 }}>
               ◈ NOTE
             </div>
             <p style={{ fontSize: 12, color: "#7aaa8a", lineHeight: 1.75, margin: 0 }}>

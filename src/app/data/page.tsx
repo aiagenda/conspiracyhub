@@ -10,7 +10,7 @@ const TOOLS = [
   { href:"/seismic", title:"Seismic monitor", label:"Earthquake observations", description:"Explore earthquake records with the location, time and magnitude supplied by their data sources." },
   { href:"/storms", title:"Storm monitor", label:"Hurricanes & tornadoes", description:"Follow tropical cyclones worldwide with their track and wind speed, and tornado alerts and reports in the United States." },
   { href:"/outbreaks", title:"Outbreak reports", label:"Public health updates", description:"Read reported outbreaks and follow the original public health notices for current details." },
-  { href:"/insider-radar", title:"Insider radar", label:"Contracts & public disclosures", description:"Explore public records and institutional connections. A financial or organizational connection alone does not establish wrongdoing." },
+  { href:"/insider-radar", title:"Insider radar", label:"UAP commentators", description:"New videos and posts from people who speak publicly about UAP. These are their own claims, not checked reporting." },
   { href:"/search#research", title:"Document index", label:"Public records", description:"Find official reading rooms and research archives, or investigate a specific source article." },
   { href:"/toolkit", title:"Research toolkit", label:"Methods & tools", description:"Tools for following a source, finding public records and building an investigation of your own." },
 ];

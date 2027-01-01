@@ -82,15 +82,15 @@ export default function SavedInvestigationsList() {
 
   return (
     <div>
-      <div style={{ fontSize: 9, color: "#5a8068", letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>
+      <div style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>
         My investigations
       </div>
       {loading ? (
-        <div style={{ fontSize: 11, color: "#5a8068" }}>Loading…</div>
+        <div style={{ fontSize: 11, color: "#8fb09c" }}>Loading…</div>
       ) : error ? (
         <div style={{ fontSize: 11, color: "#ff8888" }}>{error}</div>
       ) : items.length === 0 ? (
-        <p style={{ fontSize: 11, color: "#5a8068", margin: 0, lineHeight: 1.6 }}>
+        <p style={{ fontSize: 11, color: "#8fb09c", margin: 0, lineHeight: 1.6 }}>
           Save an investigation from any Oracle board with the ☆ SAVE button.
           {isBillingEnabled() ? ` Free accounts: up to ${limit ?? 5}; PRO: unlimited.` : " Unlimited saves while the platform is free."}
         </p>
@@ -108,11 +108,11 @@ export default function SavedInvestigationsList() {
             >
               <div style={{ fontSize: 12, color: "#e8ffe8", marginBottom: 6, lineHeight: 1.4 }}>{it.title}</div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                <Link href={it.boardPath} style={{ fontSize: 10, color: "#00ff88", letterSpacing: 1, textDecoration: "none" }}>
+                <Link href={it.boardPath} style={{ fontSize: 11, color: "#00ff88", letterSpacing: 1, textDecoration: "none" }}>
                   Board →
                 </Link>
                 {it.articlePath ? (
-                  <Link href={it.articlePath} style={{ fontSize: 10, color: "#7aaa8a", letterSpacing: 1, textDecoration: "none" }}>
+                  <Link href={it.articlePath} style={{ fontSize: 11, color: "#7aaa8a", letterSpacing: 1, textDecoration: "none" }}>
                     Article →
                   </Link>
                 ) : null}
@@ -122,7 +122,7 @@ export default function SavedInvestigationsList() {
                   onClick={() => void remove(it.id)}
                   style={{
                     marginLeft: "auto",
-                    fontSize: 9,
+                    fontSize: 11,
                     letterSpacing: 1,
                     color: "#aa6666",
                     background: "transparent",
@@ -139,7 +139,7 @@ export default function SavedInvestigationsList() {
         </ul>
       )}
       {!isBillingEnabled() ? null : !isPro && items.length > 0 && limit != null ? (
-        <p style={{ fontSize: 10, color: "#3a5040", marginTop: 10, marginBottom: 0 }}>
+        <p style={{ fontSize: 11, color: "#86a593", marginTop: 10, marginBottom: 0 }}>
           {items.length}/{limit} saved · PRO unlocks unlimited saves
         </p>
       ) : null}

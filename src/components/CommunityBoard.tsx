@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { fetchWithSupabaseAuth } from "@/lib/authFetch";
 import { ARTICLE_THREAD_STARTER_FP } from "@/lib/articleThreadStarters";
 import { pageContentShellStyle } from "@/lib/pageShell";
-import SiteNav from "@/components/SiteNav";
+import PublicationHeader from "@/components/PublicationHeader";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 const FONT = "var(--font-share-tech-mono), monospace";
@@ -89,11 +89,11 @@ function GifPicker({ onSelect, onClose }: { onSelect: (url: string) => void; onC
       <div style={{ display: "flex", gap: 6, marginBottom: 8, alignItems: "center" }}>
         <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search GIFs…" autoFocus
           style={{ flex: 1, background: "#090f0b", border: "1px solid #1a3320", borderRadius: 3, padding: "5px 10px", color: "#c8e8d0", fontFamily: FONT, fontSize: 11, outline: "none" }} />
-        <button onClick={onClose} style={{ background: "transparent", border: "none", color: "#5a8068", fontFamily: FONT, fontSize: 13, cursor: "pointer", lineHeight: 1 }}>✕</button>
+        <button onClick={onClose} style={{ background: "transparent", border: "none", color: "#8fb09c", fontFamily: FONT, fontSize: 13, cursor: "pointer", lineHeight: 1 }}>✕</button>
       </div>
-      {loading && <div style={{ textAlign: "center", color: "#3a5040", fontSize: 9, letterSpacing: 2, padding: "8px 0" }}>SEARCHING...</div>}
-      {!loading && gifs.length === 0 && q.trim() && <div style={{ textAlign: "center", color: "#3a5040", fontSize: 9, padding: "8px 0" }}>No results</div>}
-      {!q.trim() && <div style={{ textAlign: "center", color: "#3a5040", fontSize: 9, padding: "8px 0" }}>Type to search Tenor GIFs</div>}
+      {loading && <div style={{ textAlign: "center", color: "#86a593", fontSize: 11, letterSpacing: 2, padding: "8px 0" }}>SEARCHING...</div>}
+      {!loading && gifs.length === 0 && q.trim() && <div style={{ textAlign: "center", color: "#86a593", fontSize: 11, padding: "8px 0" }}>No results</div>}
+      {!q.trim() && <div style={{ textAlign: "center", color: "#86a593", fontSize: 11, padding: "8px 0" }}>Type to search Tenor GIFs</div>}
       <div className="community-gif-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 4 }}>
         {gifs.map(gif => (
           <button key={gif.id} onClick={() => onSelect(gif.url)}
@@ -133,9 +133,9 @@ function PostContent({ content, isOracle }: { content: string; isOracle: boolean
           const match = line.match(/↗ \[([^\]]+)\]\(([^)]+)\)(.*)/);
           if (match) return (
             <a key={i} href={match[2]} target="_blank" rel="noreferrer"
-              style={{ display: "flex", gap: 7, color: "#00bb66", fontSize: 10, textDecoration: "none", padding: "5px 8px", border: "1px solid rgba(0,187,102,0.2)", borderRadius: 3, background: "rgba(0,187,102,0.04)" }}>
+              style={{ display: "flex", gap: 7, color: "#00bb66", fontSize: 11, textDecoration: "none", padding: "5px 8px", border: "1px solid rgba(0,187,102,0.2)", borderRadius: 3, background: "rgba(0,187,102,0.04)" }}>
               <span>↗</span><span style={{ fontWeight: 700 }}>{match[1]}</span>
-              {match[3] && <span style={{ color: "#5a8068" }}>{match[3]}</span>}
+              {match[3] && <span style={{ color: "#8fb09c" }}>{match[3]}</span>}
             </a>
           );
         }
@@ -160,7 +160,7 @@ function ReactionBtn({ type, count, active, onClick }: { type: "like" | "dislike
     <button onClick={onClick} style={{
       display: "flex", alignItems: "center", gap: 4, background: active ? `${col}12` : "transparent",
       border: `1px solid ${active ? col : "#1a3320"}`, borderRadius: 3, padding: "3px 9px",
-      color: active ? col : "#3a5040", fontFamily: FONT, fontSize: 9, cursor: "pointer", transition: "all 0.15s",
+      color: active ? col : "#3a5040", fontFamily: FONT, fontSize: 11, cursor: "pointer", transition: "all 0.15s",
     }}
     onMouseEnter={e => { if (!active) { (e.currentTarget as HTMLButtonElement).style.borderColor = col; (e.currentTarget as HTMLButtonElement).style.color = col; }}}
     onMouseLeave={e => { if (!active) { (e.currentTarget as HTMLButtonElement).style.borderColor = "#1a3320"; (e.currentTarget as HTMLButtonElement).style.color = "#3a5040"; }}}>
@@ -325,15 +325,15 @@ function ThreadDetail({ thread, onBack, canPost }: { thread: Thread; onBack: () 
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               {isOracle && <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#00ff88", display: "inline-block" }} />}
               {isSystem && (
-                <span style={{ fontSize: 7, color: "#c9a227", border: "1px solid rgba(201,162,39,0.5)", padding: "1px 5px", borderRadius: 2, letterSpacing: 1 }}>
+                <span style={{ fontSize: 11, color: "#c9a227", border: "1px solid rgba(201,162,39,0.5)", padding: "1px 5px", borderRadius: 2, letterSpacing: 1 }}>
                   STARTER
                 </span>
               )}
               <span style={{ fontFamily: RAJ, fontSize: 11, fontWeight: 700, color: isOracle ? "#00ff88" : isSystem ? "#d4b85c" : "#c8e8d0", letterSpacing: 1 }}>{post.author_name}</span>
-              {isOracle && <span style={{ fontSize: 8, color: "#00bb66", border: "1px solid #00bb66", padding: "1px 5px", borderRadius: 2, letterSpacing: 1 }}>AI</span>}
-              {depth > 0 && <span style={{ fontSize: 8, color: "#2a4030", letterSpacing: 1 }}>↩</span>}
+              {isOracle && <span style={{ fontSize: 11, color: "#00bb66", border: "1px solid #00bb66", padding: "1px 5px", borderRadius: 2, letterSpacing: 1 }}>AI</span>}
+              {depth > 0 && <span style={{ fontSize: 11, color: "#2a4030", letterSpacing: 1 }}>↩</span>}
             </div>
-            <span style={{ fontSize: 9, color: "#3a5040" }}>{timeAgo(post.created_at)}</span>
+            <span style={{ fontSize: 11, color: "#86a593" }}>{timeAgo(post.created_at)}</span>
           </div>
 
           {/* Content */}
@@ -355,7 +355,7 @@ function ThreadDetail({ thread, onBack, canPost }: { thread: Thread; onBack: () 
             <ReactionBtn type="dislike" count={post.dislikes} active={myReaction === "dislike"} onClick={() => react(post.id, "dislike")} />
             {!isOracle && (
               <button onClick={() => { setReplyingTo(isReplying ? null : post.id); setReplyText(""); setReplyGif(null); setGifPickerFor(null); }}
-                style={{ background: isReplying ? "rgba(0,187,102,0.08)" : "transparent", border: `1px solid ${isReplying ? "#00bb66" : "#1a3320"}`, borderRadius: 3, padding: "3px 9px", color: isReplying ? "#00bb66" : "#3a5040", fontFamily: FONT, fontSize: 9, cursor: "pointer", transition: "all 0.15s" }}>
+                style={{ background: isReplying ? "rgba(0,187,102,0.08)" : "transparent", border: `1px solid ${isReplying ? "#00bb66" : "#1a3320"}`, borderRadius: 3, padding: "3px 9px", color: isReplying ? "#00bb66" : "#3a5040", fontFamily: FONT, fontSize: 11, cursor: "pointer", transition: "all 0.15s" }}>
                 ↩ REPLY{postReplies.length > 0 ? ` (${postReplies.length})` : ""}
               </button>
             )}
@@ -370,7 +370,7 @@ function ThreadDetail({ thread, onBack, canPost }: { thread: Thread; onBack: () 
                 <div style={{ marginBottom: 6, position: "relative", display: "inline-block" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={replyGif} alt="gif" style={{ maxHeight: 110, borderRadius: 3 }} />
-                  <button onClick={() => setReplyGif(null)} style={{ position: "absolute", top: 2, right: 2, background: "rgba(5,12,7,0.85)", border: "none", color: "#ff3333", cursor: "pointer", fontSize: 10, padding: "1px 5px", borderRadius: 2 }}>✕</button>
+                  <button onClick={() => setReplyGif(null)} style={{ position: "absolute", top: 2, right: 2, background: "rgba(5,12,7,0.85)", border: "none", color: "#ff3333", cursor: "pointer", fontSize: 11, padding: "1px 5px", borderRadius: 2 }}>✕</button>
                 </div>
               )}
               <div style={{ display: "flex", gap: 6 }}>
@@ -381,15 +381,15 @@ function ThreadDetail({ thread, onBack, canPost }: { thread: Thread; onBack: () 
                   style={{ flex: 1, background: "#060e08", border: "1px solid #1a3320", borderRadius: 3, padding: "7px 10px", color: "#c8e8d0", fontFamily: FONT, fontSize: 11, outline: "none", resize: "none" }} />
                 <div style={{ display: "flex", flexDirection: "column", gap: 4, alignSelf: "flex-end" }}>
                   <button onClick={() => setGifPickerFor(gifPickerFor === post.id ? null : post.id)}
-                    style={{ padding: "4px 8px", background: gifPickerFor === post.id ? "rgba(0,187,102,0.1)" : "transparent", border: `1px solid ${gifPickerFor === post.id ? "#00bb66" : "#1a3320"}`, borderRadius: 3, color: "#5a8068", fontFamily: FONT, fontSize: 9, cursor: "pointer" }}>
+                    style={{ padding: "4px 8px", background: gifPickerFor === post.id ? "rgba(0,187,102,0.1)" : "transparent", border: `1px solid ${gifPickerFor === post.id ? "#00bb66" : "#1a3320"}`, borderRadius: 3, color: "#8fb09c", fontFamily: FONT, fontSize: 11, cursor: "pointer" }}>
                     🎞 GIF
                   </button>
                   <button onClick={() => { setReplyingTo(null); setReplyText(""); setReplyGif(null); }}
-                    style={{ padding: "4px 8px", background: "transparent", border: "1px solid #1a3320", borderRadius: 3, color: "#5a8068", fontFamily: FONT, fontSize: 9, cursor: "pointer" }}>
+                    style={{ padding: "4px 8px", background: "transparent", border: "1px solid #1a3320", borderRadius: 3, color: "#8fb09c", fontFamily: FONT, fontSize: 11, cursor: "pointer" }}>
                     CANCEL
                   </button>
                   <button onClick={() => void submit(post.id)} disabled={!replyText.trim() && !replyGif}
-                    style={{ padding: "4px 10px", background: "transparent", border: "1px solid #00bb66", color: "#00ff88", fontFamily: RAJ, fontSize: 10, fontWeight: 700, letterSpacing: 2, borderRadius: 3, cursor: "pointer", opacity: (!replyText.trim() && !replyGif) ? 0.4 : 1 }}>
+                    style={{ padding: "4px 10px", background: "transparent", border: "1px solid #00bb66", color: "#00ff88", fontFamily: RAJ, fontSize: 11, fontWeight: 700, letterSpacing: 2, borderRadius: 3, cursor: "pointer", opacity: (!replyText.trim() && !replyGif) ? 0.4 : 1 }}>
                     POST ▶
                   </button>
                 </div>
@@ -415,17 +415,17 @@ function ThreadDetail({ thread, onBack, canPost }: { thread: Thread; onBack: () 
     <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       {/* Thread header */}
       <div style={{ padding: "12px 16px", borderBottom: "1px solid #1a3320", background: "#050c07" }}>
-        <button onClick={onBack} style={{ background: "transparent", border: "none", color: "#5a8068", fontFamily: FONT, fontSize: 10, cursor: "pointer", letterSpacing: 2, marginBottom: 8, padding: 0 }}>
+        <button onClick={onBack} style={{ background: "transparent", border: "none", color: "#8fb09c", fontFamily: FONT, fontSize: 11, cursor: "pointer", letterSpacing: 2, marginBottom: 8, padding: 0 }}>
           ← BACK TO THREADS
         </button>
         <div style={{ display: "flex", gap: 8, marginBottom: 6, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 9, color: col, border: `1px solid ${col}`, padding: "1px 7px", borderRadius: 2, letterSpacing: 1 }}>{CAT_LABELS[thread.category]}</span>
-          {thread.oracle_analyzed && <span style={{ fontSize: 9, color: "#00ff88", border: "1px solid #00bb66", padding: "1px 7px", borderRadius: 2, letterSpacing: 1 }}>◈ ORACLE ANALYZED</span>}
-          {thread.location && <span style={{ fontSize: 9, color: "#5a8068", letterSpacing: 1 }}>📍 {thread.location}</span>}
-          <span style={{ fontSize: 9, color: "#3a5040", letterSpacing: 1, marginLeft: "auto" }}>{timeAgo(thread.created_at)}</span>
+          <span style={{ fontSize: 11, color: col, border: `1px solid ${col}`, padding: "1px 7px", borderRadius: 2, letterSpacing: 1 }}>{CAT_LABELS[thread.category]}</span>
+          {thread.oracle_analyzed && <span style={{ fontSize: 11, color: "#00ff88", border: "1px solid #00bb66", padding: "1px 7px", borderRadius: 2, letterSpacing: 1 }}>◈ ORACLE ANALYZED</span>}
+          {thread.location && <span style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 1 }}>📍 {thread.location}</span>}
+          <span style={{ fontSize: 11, color: "#86a593", letterSpacing: 1, marginLeft: "auto" }}>{timeAgo(thread.created_at)}</span>
         </div>
         <div style={{ fontFamily: RAJ, fontSize: 15, fontWeight: 700, color: "#e8ffe8", lineHeight: 1.3, marginBottom: 4 }}>{thread.title}</div>
-        <div style={{ display: "flex", gap: 12, fontSize: 9, color: "#3a5040" }}>
+        <div style={{ display: "flex", gap: 12, fontSize: 11, color: "#86a593" }}>
           <span>by {thread.author_name}</span>
           <span>{thread.post_count} posts</span>
           <span>Credibility: <span style={{ color: thread.credibility_score >= 60 ? "#ff3333" : thread.credibility_score >= 40 ? "#ffaa00" : "#00bb66" }}>{thread.credibility_score}%</span></span>
@@ -435,16 +435,16 @@ function ThreadDetail({ thread, onBack, canPost }: { thread: Thread; onBack: () 
       {/* Posts */}
       <div style={{ flex: 1, overflowY: "auto", padding: "12px 16px", display: "flex", flexDirection: "column", gap: 10 }}>
         {loading ? (
-          <div style={{ textAlign: "center", color: "#3a5040", fontSize: 10, padding: "2rem 0", letterSpacing: 2 }}>LOADING POSTS...</div>
+          <div style={{ textAlign: "center", color: "#86a593", fontSize: 11, padding: "2rem 0", letterSpacing: 2 }}>LOADING POSTS...</div>
         ) : topLevelPosts.map(post => renderPost(post))}
         {oracleTyping && (
           <div style={{ border: "1px solid rgba(0,255,136,0.3)", borderRadius: 4, padding: "10px 12px", background: "rgba(0,255,136,0.02)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
               <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#00ff88", animation: "bannerDot 0.5s step-end infinite", display: "inline-block" }} />
               <span style={{ fontFamily: RAJ, fontSize: 11, fontWeight: 700, color: "#00ff88" }}>Oracle AI</span>
-              <span style={{ fontSize: 8, color: "#00bb66", border: "1px solid #00bb66", padding: "1px 5px", borderRadius: 2 }}>AI</span>
+              <span style={{ fontSize: 11, color: "#00bb66", border: "1px solid #00bb66", padding: "1px 5px", borderRadius: 2 }}>AI</span>
             </div>
-            <div style={{ fontFamily: FONT, fontSize: 10, color: "#3a6040", letterSpacing: 1 }}>[ ANALYZING THREAD... ]</div>
+            <div style={{ fontFamily: FONT, fontSize: 11, color: "#8fb09c", letterSpacing: 1 }}>[ ANALYZING THREAD... ]</div>
           </div>
         )}
         <div ref={bottomRef} />
@@ -453,12 +453,12 @@ function ThreadDetail({ thread, onBack, canPost }: { thread: Thread; onBack: () 
       {/* Main compose box */}
       {canPost ? (
       <div style={{ padding: "12px 16px", borderTop: "1px solid #1a3320", background: "#050c07" }}>
-        <div style={{ fontSize: 9, color: "#3a5040", letterSpacing: 2, marginBottom: 8 }}>
+        <div style={{ fontSize: 11, color: "#86a593", letterSpacing: 2, marginBottom: 8 }}>
           TIP: TYPE <span style={{ color: "#00bb66" }}>@oracle</span> TO INVOKE AI ANALYSIS
         </div>
         <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
           <input value={name} onChange={e => setName(e.target.value)} placeholder="Your name"
-            style={{ width: 120, background: "#090f0b", border: "1px solid #1a3320", borderRadius: 3, padding: "6px 10px", color: "#c8e8d0", fontFamily: FONT, fontSize: 10, outline: "none" }} />
+            style={{ width: 120, background: "#090f0b", border: "1px solid #1a3320", borderRadius: 3, padding: "6px 10px", color: "#c8e8d0", fontFamily: FONT, fontSize: 11, outline: "none" }} />
         </div>
         {mainGif && (
           <div style={{ marginBottom: 6, position: "relative", display: "inline-block" }}>
@@ -475,7 +475,7 @@ function ThreadDetail({ thread, onBack, canPost }: { thread: Thread; onBack: () 
             style={{ flex: 1, background: "#090f0b", border: "1px solid #1a3320", borderRadius: 3, padding: "8px 10px", color: "#c8e8d0", fontFamily: FONT, fontSize: 11, outline: "none", resize: "none" }} />
           <div style={{ display: "flex", flexDirection: "column", gap: 4, alignSelf: "flex-end" }}>
             <button onClick={() => setGifPickerFor(gifPickerFor === "main" ? null : "main")}
-              style={{ padding: "6px 10px", background: gifPickerFor === "main" ? "rgba(0,187,102,0.1)" : "transparent", border: `1px solid ${gifPickerFor === "main" ? "#00bb66" : "#1a3320"}`, borderRadius: 3, color: gifPickerFor === "main" ? "#00bb66" : "#5a8068", fontFamily: FONT, fontSize: 10, cursor: "pointer" }}>
+              style={{ padding: "6px 10px", background: gifPickerFor === "main" ? "rgba(0,187,102,0.1)" : "transparent", border: `1px solid ${gifPickerFor === "main" ? "#00bb66" : "#1a3320"}`, borderRadius: 3, color: gifPickerFor === "main" ? "#00bb66" : "#8fb09c", fontFamily: FONT, fontSize: 11, cursor: "pointer" }}>
               🎞 GIF
             </button>
             <button onClick={() => void submit()} disabled={(!reply.trim() && !mainGif) || posting}
@@ -489,7 +489,7 @@ function ThreadDetail({ thread, onBack, canPost }: { thread: Thread; onBack: () 
         )}
       </div>
       ) : (
-      <div style={{ padding: "12px 16px", borderTop: "1px solid #1a3320", background: "#050c07", fontSize: 11, color: "#5a8068", lineHeight: 1.65 }}>
+      <div style={{ padding: "12px 16px", borderTop: "1px solid #1a3320", background: "#050c07", fontSize: 11, color: "#8fb09c", lineHeight: 1.65 }}>
         <span style={{ color: "#ffaa00", letterSpacing: 1 }}>READ-ONLY</span>
         {" — "}
         <Link href="/" style={{ color: "#00bb66" }}>Sign in from the feed</Link>
@@ -567,7 +567,7 @@ function NewThreadForm({
 
   if (!canPost) {
     return (
-      <div style={{ border: "1px solid #1a3320", borderRadius: 4, background: "#090f0b", padding: "16px 18px", fontSize: 12, color: "#5a8068", lineHeight: 1.65 }}>
+      <div style={{ border: "1px solid #1a3320", borderRadius: 4, background: "#090f0b", padding: "16px 18px", fontSize: 12, color: "#8fb09c", lineHeight: 1.65 }}>
         <span style={{ color: "#ffaa00", letterSpacing: 2, fontFamily: RAJ, fontSize: 11 }}>SIGN IN TO POST</span>
         <div style={{ marginTop: 10 }}>
           <Link href="/" style={{ color: "#00bb66", fontWeight: 700 }}>
@@ -585,7 +585,7 @@ function NewThreadForm({
         <div style={{ fontFamily: RAJ, fontSize: 14, fontWeight: 700, color: "#00ff88", letterSpacing: 2 }}>
           {linkedArticleId || linkedGeneratedArticleId ? "◈ START ARTICLE DISCUSSION" : "◈ SUBMIT INTELLIGENCE"}
         </div>
-        <div style={{ fontSize: 9, color: "#5a8068", letterSpacing: 1, marginTop: 3 }}>
+        <div style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 1, marginTop: 3 }}>
           {linkedArticleId || linkedGeneratedArticleId
             ? "This thread is linked to an investigation. One discussion thread per article."
             : "Report a sighting, share a document, or start an investigation"}
@@ -595,7 +595,7 @@ function NewThreadForm({
         <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
           {Object.entries(CAT_LABELS).map(([key, label]) => (
             <button key={key} onClick={() => setCategory(key)}
-              style={{ fontFamily: RAJ, fontSize: 10, fontWeight: 700, letterSpacing: 1, padding: "4px 10px", borderRadius: 2, cursor: "pointer",
+              style={{ fontFamily: RAJ, fontSize: 11, fontWeight: 700, letterSpacing: 1, padding: "4px 10px", borderRadius: 2, cursor: "pointer",
                 border: `1px solid ${category === key ? CAT_COLORS[key] : "#1a3320"}`,
                 background: category === key ? `${CAT_COLORS[key]}14` : "transparent",
                 color: category === key ? CAT_COLORS[key] : "#5a8068" }}>
@@ -604,13 +604,13 @@ function NewThreadForm({
           ))}
         </div>
         <div>
-          <label style={{ fontSize: 9, color: "#5a8068", letterSpacing: 2, display: "block", marginBottom: 4 }}>TITLE *</label>
+          <label style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, display: "block", marginBottom: 4 }}>TITLE *</label>
           <input value={title} onChange={e => setTitle(e.target.value)} placeholder="What did you see / find?" style={inp}
             onFocus={e => { (e.target as HTMLInputElement).style.borderColor = "#00bb66"; }}
             onBlur={e => { (e.target as HTMLInputElement).style.borderColor = "#1a3320"; }} />
         </div>
         <div>
-          <label style={{ fontSize: 9, color: "#5a8068", letterSpacing: 2, display: "block", marginBottom: 4 }}>DESCRIPTION *</label>
+          <label style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, display: "block", marginBottom: 4 }}>DESCRIPTION *</label>
           <textarea value={body} onChange={e => setBody(e.target.value)} placeholder="Describe in detail. Include dates, locations, links, anything relevant…" rows={4}
             style={{ ...inp, resize: "vertical" }}
             onFocus={e => { (e.target as HTMLTextAreaElement).style.borderColor = "#00bb66"; }}
@@ -618,17 +618,17 @@ function NewThreadForm({
         </div>
         <div className="community-two-col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           <div>
-            <label style={{ fontSize: 9, color: "#5a8068", letterSpacing: 2, display: "block", marginBottom: 4 }}>YOUR NAME</label>
+            <label style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, display: "block", marginBottom: 4 }}>YOUR NAME</label>
             <input value={name} onChange={e => setName(e.target.value)} placeholder="Anonymous" style={inp} />
           </div>
           <div>
-            <label style={{ fontSize: 9, color: "#5a8068", letterSpacing: 2, display: "block", marginBottom: 4 }}>LOCATION (optional)</label>
+            <label style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, display: "block", marginBottom: 4 }}>LOCATION (optional)</label>
             <input value={location} onChange={e => setLocation(e.target.value)} placeholder="City, Country" style={inp} />
           </div>
         </div>
         {error && <div style={{ fontSize: 11, color: "#ff3333", padding: "6px 10px", border: "1px solid rgba(255,51,51,0.3)", borderRadius: 3 }}>[ERROR] {error}</div>}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 9, color: "#3a5040", letterSpacing: 1 }}>
+          <div style={{ fontSize: 11, color: "#86a593", letterSpacing: 1 }}>
             After posting, type <span style={{ color: "#00bb66" }}>@oracle</span> in the thread to invoke AI analysis
           </div>
           <button onClick={() => void submit()} disabled={submitting || !title.trim() || !body.trim()}
@@ -806,7 +806,7 @@ export default function CommunityBoard() {
 
   if (!authReady) {
     return (
-      <div style={{ minHeight: "100vh", background: "#050c07", color: "#3a5040", fontFamily: FONT }}>
+      <div style={{ minHeight: "100vh", background: "#050c07", color: "#86a593", fontFamily: FONT }}>
         <div className="scanline" />
         <div
           style={{
@@ -815,7 +815,7 @@ export default function CommunityBoard() {
             justifyContent: "center",
             minHeight: "50vh",
             letterSpacing: 3,
-            fontSize: 10,
+            fontSize: 11,
           }}
         >
           VERIFYING SESSION…
@@ -831,62 +831,12 @@ export default function CommunityBoard() {
       <div style={{ position: "relative", zIndex: 1 }}>
 
         {/* NAV */}
-        <header
-          className="ob-tracker-nav intel-page-nav community-page-nav"
-          style={{
-            height: 44,
-            background: "#050c07",
-            borderBottom: "1px solid #1a3320",
-            display: "flex",
-            alignItems: "center",
-            padding: "0 16px",
-            gap: 12,
-          }}
-        >
-          <div className="intel-page-nav-start" style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-            <Link
-              href="/"
-              style={{
-                fontSize: 10,
-                color: "#5a8068",
-                textDecoration: "none",
-                letterSpacing: 2,
-                border: "1px solid #1a3320",
-                padding: "4px 10px",
-                borderRadius: 3,
-              }}
-            >
-              ← FEED
-            </Link>
+        <PublicationHeader section="Community" />
+        {!articleBundleId && signedIn ? (
+          <div className="community-submit-nav" style={{ display: "flex", justifyContent: "flex-end", padding: "12px 28px 0" }}>
+            <SubmitIntelButton showNew={showNew} onClick={() => setShowNew((s) => !s)} />
           </div>
-          <div className="intel-page-nav-divider" style={{ width: 1, height: 20, background: "#1a3320", flexShrink: 0 }} />
-          <div
-            className="intel-page-nav-brand"
-            style={{ fontFamily: RAJ, fontSize: 14, fontWeight: 700, color: "#00ff88", letterSpacing: 2, flexShrink: 0 }}
-          >
-            THE THEORIST
-          </div>
-          <div className="intel-page-nav-divider" style={{ width: 1, height: 20, background: "#1a3320", flexShrink: 0 }} />
-          <div
-            className="intel-page-nav-section"
-            style={{ fontFamily: RAJ, fontSize: 11, color: "#5a8068", letterSpacing: 2, flexShrink: 0 }}
-          >
-            COMMUNITY INTELLIGENCE
-          </div>
-          <div
-            className="community-header-actions"
-            style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}
-          >
-            {!articleBundleId && signedIn ? (
-              <div className="community-submit-nav" style={{ flexShrink: 0 }}>
-                <SubmitIntelButton showNew={showNew} onClick={() => setShowNew((s) => !s)} />
-              </div>
-            ) : null}
-            <div className="community-header-nav" style={{ flexShrink: 0 }}>
-              <SiteNav />
-            </div>
-          </div>
-        </header>
+        ) : null}
 
         {!signedIn && (
           <div
@@ -894,7 +844,7 @@ export default function CommunityBoard() {
               padding: "8px 16px",
               borderBottom: "1px solid #1a3320",
               background: "rgba(255, 170, 0, 0.06)",
-              fontSize: 10,
+              fontSize: 11,
               color: "#7a9078",
               letterSpacing: 0.5,
             }}
@@ -912,9 +862,9 @@ export default function CommunityBoard() {
 
           {/* HEADER */}
           <div className="community-page-hero" style={{ marginBottom: "1.25rem", paddingBottom: "1rem", borderBottom: "1px solid #1a3320" }}>
-            <div className="community-hero-kicker" style={{ fontFamily: RAJ, fontSize: 10, letterSpacing: 5, color: "#5a8068", marginBottom: 5, textTransform: "uppercase" }}>■ OPEN SOURCE INTELLIGENCE ■</div>
+            <div className="community-hero-kicker" style={{ fontFamily: RAJ, fontSize: 11, letterSpacing: 5, color: "#8fb09c", marginBottom: 5, textTransform: "uppercase" }}>■ OPEN SOURCE INTELLIGENCE ■</div>
             <h1 className="community-page-headline" style={{ fontFamily: RAJ, fontSize: 24, fontWeight: 700, color: "#00ff88", letterSpacing: 2, textTransform: "uppercase", textShadow: "0 0 16px rgba(0,255,136,0.2)", margin: "0 0 4px" }}>Community Intelligence</h1>
-            <div className="community-hero-tagline" style={{ fontSize: 9, color: "#3a5040", letterSpacing: 2 }}>REPORT SIGHTINGS · SHARE DOCUMENTS · INVOKE ORACLE AI · INVESTIGATE TOGETHER</div>
+            <div className="community-hero-tagline" style={{ fontSize: 11, color: "#86a593", letterSpacing: 2 }}>REPORT SIGHTINGS · SHARE DOCUMENTS · INVOKE ORACLE AI · INVESTIGATE TOGETHER</div>
           </div>
 
           {!articleBundleId && signedIn ? (
@@ -932,22 +882,22 @@ export default function CommunityBoard() {
           {articleBundleId && !selectedThread && (
             <div style={{ marginBottom: "1.25rem", border: "1px solid #1a3320", borderRadius: 4, padding: "14px 16px", background: "#080c09" }}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 12 }}>
-                <Link href="/community" style={{ fontSize: 10, color: "#5a8068", textDecoration: "none", letterSpacing: 2, border: "1px solid #1a3320", padding: "4px 10px", borderRadius: 3 }}>
+                <Link href="/community" style={{ fontSize: 11, color: "#8fb09c", textDecoration: "none", letterSpacing: 2, border: "1px solid #1a3320", padding: "4px 10px", borderRadius: 3 }}>
                   ← ALL THREADS
                 </Link>
                 {articleFromUrl ? (
-                  <Link href={`/article/${articleFromUrl}`} style={{ fontSize: 10, color: "#00bb66", textDecoration: "none", letterSpacing: 2, border: "1px solid #1a3320", padding: "4px 10px", borderRadius: 3 }}>
+                  <Link href={`/article/${articleFromUrl}`} style={{ fontSize: 11, color: "#00bb66", textDecoration: "none", letterSpacing: 2, border: "1px solid #1a3320", padding: "4px 10px", borderRadius: 3 }}>
                     OPEN ARTICLE ↗
                   </Link>
                 ) : articleSlug ? (
-                  <Link href={`/blog/${articleSlug}`} style={{ fontSize: 10, color: "#00bb66", textDecoration: "none", letterSpacing: 2, border: "1px solid #1a3320", padding: "4px 10px", borderRadius: 3 }}>
+                  <Link href={`/blog/${articleSlug}`} style={{ fontSize: 11, color: "#00bb66", textDecoration: "none", letterSpacing: 2, border: "1px solid #1a3320", padding: "4px 10px", borderRadius: 3 }}>
                     OPEN REPORT ↗
                   </Link>
                 ) : null}
               </div>
-              <div style={{ fontSize: 9, color: "#5a8068", letterSpacing: 2, marginBottom: 8 }}>ARTICLE DISCUSSION</div>
+              <div style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, marginBottom: 8 }}>ARTICLE DISCUSSION</div>
               {articleBundleLoading ? (
-                <div style={{ fontSize: 11, color: "#3a5040", letterSpacing: 1, padding: "12px 0" }}>Loading discussion…</div>
+                <div style={{ fontSize: 11, color: "#86a593", letterSpacing: 1, padding: "12px 0" }}>Loading discussion…</div>
               ) : (
                 <>
                   <div style={{ fontFamily: RAJ, fontSize: 16, fontWeight: 700, color: "#e8ffe8", lineHeight: 1.35, marginBottom: 14 }}>{articleTitle}</div>
@@ -969,7 +919,7 @@ export default function CommunityBoard() {
                           >
                             <div style={{ fontFamily: RAJ, fontSize: 13, fontWeight: 700, color: "#00ff88", marginBottom: 6 }}>◈ OPEN DISCUSSION</div>
                             <div style={{ fontSize: 11, color: "#9ec8ae", lineHeight: 1.4 }}>{t.title}</div>
-                            <div style={{ fontSize: 9, color: "#3a5040", marginTop: 8 }}>💬 {t.post_count} posts · {timeAgo(t.created_at)}</div>
+                            <div style={{ fontSize: 11, color: "#86a593", marginTop: 8 }}>💬 {t.post_count} posts · {timeAgo(t.created_at)}</div>
                           </button>
                         );
                       })}
@@ -1004,7 +954,7 @@ export default function CommunityBoard() {
                 <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                   {(["all", "sighting", "document", "theory", "question", "tip"] as Category[]).map(cat => (
                     <button key={cat} onClick={() => setCategory(cat)}
-                      style={{ fontFamily: RAJ, fontSize: 10, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", padding: "4px 10px", borderRadius: 2, cursor: "pointer",
+                      style={{ fontFamily: RAJ, fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", padding: "4px 10px", borderRadius: 2, cursor: "pointer",
                         border: `1px solid ${category === cat ? (CAT_COLORS[cat] ?? "#00bb66") : "#1a3320"}`,
                         background: category === cat ? `${(CAT_COLORS[cat] ?? "#00bb66")}14` : "transparent",
                         color: category === cat ? (CAT_COLORS[cat] ?? "#00ff88") : "#5a8068" }}>
@@ -1015,7 +965,7 @@ export default function CommunityBoard() {
                 <div style={{ display: "flex", gap: 5 }}>
                   {[["latest", "LATEST"], ["hot", "HOT"], ["credibility", "TOP CRED"]].map(([key, label]) => (
                     <button key={key} onClick={() => setSort(key)}
-                      style={{ fontFamily: RAJ, fontSize: 10, fontWeight: 700, letterSpacing: 1, padding: "4px 10px", borderRadius: 2, cursor: "pointer",
+                      style={{ fontFamily: RAJ, fontSize: 11, fontWeight: 700, letterSpacing: 1, padding: "4px 10px", borderRadius: 2, cursor: "pointer",
                         border: `1px solid ${sort === key ? "#ffaa00" : "#1a3320"}`,
                         background: sort === key ? "rgba(255,170,0,0.08)" : "transparent",
                         color: sort === key ? "#ffaa00" : "#5a8068" }}>
@@ -1033,7 +983,7 @@ export default function CommunityBoard() {
                   { label: "SIGHTINGS", value: threads.filter(t => t.category === "sighting").length, col: "#ffaa00" },
                 ].map(({ label, value, col }) => (
                   <div key={label} style={{ border: "1px solid #1a3320", borderRadius: 3, padding: "6px 12px", background: "#090f0b" }}>
-                    <div style={{ fontSize: 8, color: "#3a5040", letterSpacing: 2, marginBottom: 2 }}>{label}</div>
+                    <div style={{ fontSize: 11, color: "#86a593", letterSpacing: 2, marginBottom: 2 }}>{label}</div>
                     <div style={{ fontFamily: RAJ, fontSize: 18, fontWeight: 700, color: col, lineHeight: 1 }}>{value}</div>
                   </div>
                 ))}
@@ -1041,7 +991,7 @@ export default function CommunityBoard() {
 
               {/* Empty state */}
               {!loading && threads.length === 0 && (
-                <div style={{ textAlign: "center", padding: "4rem 0", color: "#3a5040", fontSize: 10, letterSpacing: 2 }}>
+                <div style={{ textAlign: "center", padding: "4rem 0", color: "#86a593", fontSize: 11, letterSpacing: 2 }}>
                   NO THREADS YET — BE THE FIRST TO SUBMIT INTELLIGENCE
                   <div style={{ marginTop: 12 }}>
                     <button onClick={() => setShowNew(true)} style={{ fontFamily: RAJ, fontSize: 12, fontWeight: 700, color: "#00ff88", background: "transparent", border: "1px solid #00bb66", padding: "7px 18px", borderRadius: 3, cursor: "pointer", letterSpacing: 2 }}>
@@ -1061,15 +1011,15 @@ export default function CommunityBoard() {
                       onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.borderColor = c; (e.currentTarget as HTMLDivElement).style.background = `${c}08`; }}
                       onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.borderColor = "#1a3320"; (e.currentTarget as HTMLDivElement).style.background = "#090f0b"; }}>
                       <div style={{ display: "flex", gap: 8, marginBottom: 6, alignItems: "center", flexWrap: "wrap" }}>
-                        <span style={{ fontSize: 9, color: c, border: `1px solid ${c}`, padding: "1px 6px", borderRadius: 2, letterSpacing: 1 }}>{CAT_LABELS[t.category]}</span>
-                        {t.oracle_analyzed && <span style={{ fontSize: 8, color: "#00ff88", border: "1px solid #00bb66", padding: "1px 5px", borderRadius: 2, letterSpacing: 1 }}>◈ AI</span>}
-                        {t.status === "featured" && <span style={{ fontSize: 8, color: "#ffaa00", border: "1px solid #ffaa00", padding: "1px 5px", borderRadius: 2, letterSpacing: 1 }}>★ FEATURED</span>}
-                        {t.location && <span style={{ fontSize: 9, color: "#5a8068" }}>📍 {t.location}</span>}
-                        <span style={{ fontSize: 9, color: "#3a5040", letterSpacing: 1, marginLeft: "auto" }}>{timeAgo(t.created_at)}</span>
+                        <span style={{ fontSize: 11, color: c, border: `1px solid ${c}`, padding: "1px 6px", borderRadius: 2, letterSpacing: 1 }}>{CAT_LABELS[t.category]}</span>
+                        {t.oracle_analyzed && <span style={{ fontSize: 11, color: "#00ff88", border: "1px solid #00bb66", padding: "1px 5px", borderRadius: 2, letterSpacing: 1 }}>◈ AI</span>}
+                        {t.status === "featured" && <span style={{ fontSize: 11, color: "#ffaa00", border: "1px solid #ffaa00", padding: "1px 5px", borderRadius: 2, letterSpacing: 1 }}>★ FEATURED</span>}
+                        {t.location && <span style={{ fontSize: 11, color: "#8fb09c" }}>📍 {t.location}</span>}
+                        <span style={{ fontSize: 11, color: "#86a593", letterSpacing: 1, marginLeft: "auto" }}>{timeAgo(t.created_at)}</span>
                       </div>
                       <div style={{ fontFamily: RAJ, fontSize: 14, fontWeight: 700, color: "#e8ffe8", lineHeight: 1.3, marginBottom: 5 }}>{t.title}</div>
-                      <div style={{ fontSize: 10, color: "#5a8068", lineHeight: 1.6, marginBottom: 8 }}>{t.body.slice(0, 120)}{t.body.length > 120 ? "..." : ""}</div>
-                      <div style={{ display: "flex", gap: 14, fontSize: 9, color: "#3a5040" }}>
+                      <div style={{ fontSize: 11, color: "#8fb09c", lineHeight: 1.6, marginBottom: 8 }}>{t.body.slice(0, 120)}{t.body.length > 120 ? "..." : ""}</div>
+                      <div style={{ display: "flex", gap: 14, fontSize: 11, color: "#86a593" }}>
                         <span>by {t.author_name}</span>
                         <span>💬 {t.post_count} posts</span>
                         <span>Credibility: <span style={{ color: t.credibility_score >= 60 ? "#ff3333" : t.credibility_score >= 40 ? "#ffaa00" : "#00bb66" }}>{t.credibility_score}%</span></span>

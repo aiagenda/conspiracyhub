@@ -7,11 +7,16 @@ import { loadReaderReactionsForNewsIds } from "@/lib/readerReactionVote";
 import { getFeedMinScore } from "@/lib/feedMinScore";
 import { omitIfHungarianScript } from "@/lib/locale";
 import { TOPICS } from "@/lib/topics";
+import { DOSSIERS } from "@/lib/dossiers";
 import { getSiteUrl } from "@/lib/siteUrl";
 import type { NewsItem } from "@/types";
 export const revalidate = 900;
 const PAGE_SIZE = 12;
 type Query = Record<string, string | string[] | undefined>;
+const HOME_DOSSIERS = ["mkultra", "jfk-assassination-records", "cia-ufo-files", "prism"].flatMap((slug) => {
+  const found = DOSSIERS.find((dossier) => dossier.slug === slug);
+  return found ? [{ slug, name: found.name, period: found.period }] : [];
+});
 const single = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value;
 function filters(sp: Query) {
   const rawPage = Number(single(sp.page) ?? 1);
@@ -36,7 +41,7 @@ export async function generateMetadata({ searchParams }: { searchParams?: Promis
 }
 export default async function Home({ searchParams }: { searchParams?: Promise<Query> }) {
   const input = filters((await searchParams) ?? {});
-  const feedProps = { sort: input.sort, topic: input.topic?.slug ?? "", range: input.range };
+  const feedProps = { sort: input.sort, topic: input.topic?.slug ?? "", range: input.range, dossiers: HOME_DOSSIERS };
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_KEY;
   if (!url || !key) return <Suspense fallback={null}><FeedScreen initialItems={[]} feedNotice="missing_supabase_env" {...feedProps} /></Suspense>;

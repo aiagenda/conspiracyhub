@@ -18,8 +18,11 @@ export default function SiteFooter() {
       </div>
       <nav aria-label="Footer">
         <Link href="/about">Editorial approach</Link>
-        <Link href="/dossiers">Dossiers</Link>
-        <Link href="/data">Data &amp; monitors</Link>
+        <Link href="/ai">AI &amp; Tech</Link>
+        <Link href="/topics">Topics</Link>
+        <Link href="/insider-radar">Insider Radar</Link>
+        <Link href="/toolkit">Research toolkit</Link>
+        <Link href="/data">All tools</Link>
         <Link href="/guide">Guide</Link>
         <Link href="/contact">Contact &amp; corrections</Link>
         <Link href="/privacy">Privacy</Link>
