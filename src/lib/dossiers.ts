@@ -165,7 +165,7 @@ export const DOSSIERS: Dossier[] = [
     indexQuery: "MKULTRA",
     articles: [
       { slug: "cia-mkultra-declassified-documents-mszoxzk6", title: "The CIA's MKULTRA Program: What the Declassified Documents Actually Reveal" },
-      { slug: "mknaomi-biological-weapons-cia-experiments-mtbdqzne", title: "MKNaomi and Biological Weapons: The CIA's Secret Experiments" },
+      { slug: "mknaomi-biological-weapons-cia-experiments-ms3g7ah8", title: "MKNaomi and Biological Weapons: The CIA's Secret Experiments" },
       { slug: "church-committee-cia-spying-americans-mpwmuv45", title: "The Church Committee Revelations" },
     ],
     related: ["project-artichoke", "stargate-project", "cointelpro"],
