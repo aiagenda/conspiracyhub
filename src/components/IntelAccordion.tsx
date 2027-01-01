@@ -50,7 +50,7 @@ export function CollapsibleSection({
           <span
             style={{
               display: "block",
-              fontSize: 10,
+              fontSize: 11,
               color: accent,
               letterSpacing: 2,
               textTransform: "uppercase",
@@ -63,8 +63,8 @@ export function CollapsibleSection({
             <span
               style={{
                 display: "block",
-                fontSize: 10,
-                color: "#3a5040",
+                fontSize: 11,
+                color: "#86a593",
                 letterSpacing: 0.5,
                 marginTop: 3,
                 lineHeight: 1.4,
@@ -92,7 +92,7 @@ export function IntelSectionChips({ chips }: { chips: Array<{ label: string; col
         <span
           key={c.label}
           style={{
-            fontSize: 9,
+            fontSize: 11,
             color: c.color ?? "#5a8068",
             border: `1px solid ${(c.color ?? "#5a8068")}44`,
             padding: "3px 8px",

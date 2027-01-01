@@ -130,14 +130,14 @@ export default function TrialPromoBar() {
             href="/guide"
             style={{
               fontFamily: RAJ,
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: 700,
               letterSpacing: 1,
               padding: "7px 12px",
               borderRadius: 3,
               textDecoration: "none",
               border: "1px solid #1a3320",
-              color: "#5a8068",
+              color: "#8fb09c",
             }}
           >
             What&apos;s included
@@ -148,12 +148,12 @@ export default function TrialPromoBar() {
             aria-label="Dismiss promotion for 7 days"
             style={{
               fontFamily: MONO,
-              fontSize: 10,
+              fontSize: 11,
               padding: "7px 10px",
               borderRadius: 3,
               border: "1px solid #1a3320",
               background: "transparent",
-              color: "#5a8068",
+              color: "#8fb09c",
               cursor: "pointer",
             }}
           >

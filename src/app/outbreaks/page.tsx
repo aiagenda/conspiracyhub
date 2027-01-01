@@ -2,10 +2,10 @@ import OutbreakTracker from "@/components/OutbreakTracker";
 
 export const metadata = {
   title: "Outbreak Tracker",
-  description: "Live AI-powered disease outbreak intelligence. Track emerging biological threats, anomalous illness clusters, and suppressed health data worldwide.",
+  description: "Disease outbreaks worldwide on one map: confirmed cases and deaths from WHO and ECDC reports, with the date of each figure and local news coverage.",
   openGraph: {
     title: "Outbreak Tracker | The Theorist",
-    description: "Live AI-powered disease outbreak intelligence. Track emerging biological threats and suppressed health data worldwide.",
+    description: "Confirmed cases and deaths from WHO and ECDC reports, with the date of each figure and local news.",
   },
 };
 

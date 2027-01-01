@@ -65,7 +65,7 @@ export default function RegisteredOnlyGate({
               right: 10,
               background: "transparent",
               border: "none",
-              color: "#3a5040",
+              color: "#86a593",
               cursor: "pointer",
               fontSize: 16,
               padding: 4,
@@ -79,7 +79,7 @@ export default function RegisteredOnlyGate({
         <div
           style={{
             fontFamily: RAJ,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 700,
             letterSpacing: 4,
             color: "#ffaa33",

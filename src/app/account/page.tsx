@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import PublicationHeader from "@/components/PublicationHeader";
 import { useCallback, useEffect, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 import { signOut } from "@/lib/auth";
@@ -355,52 +356,7 @@ export default function AccountPage() {
     >
       <div className="scanline" />
       <div style={{ position: "relative", zIndex: 1 }}>
-        <header
-          className="ob-tracker-nav intel-page-nav"
-          style={{
-            height: 44,
-            background: "#050c07",
-            borderBottom: "1px solid #1a3320",
-            display: "flex",
-            alignItems: "center",
-            padding: "0 16px",
-            gap: 12,
-          }}
-        >
-          <div className="intel-page-nav-start" style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-            <Link
-              href="/"
-              style={{
-                fontSize: 10,
-                color: "#5a8068",
-                textDecoration: "none",
-                letterSpacing: 2,
-                border: "1px solid #1a3320",
-                padding: "4px 10px",
-                borderRadius: 3,
-              }}
-            >
-              ← FEED
-            </Link>
-          </div>
-          <div className="intel-page-nav-divider" style={{ width: 1, height: 20, background: "#1a3320", flexShrink: 0 }} />
-          <div
-            className="intel-page-nav-brand"
-            style={{
-              fontFamily: "var(--font-raj), sans-serif",
-              fontSize: 14,
-              fontWeight: 700,
-              color: "#00ff88",
-              letterSpacing: 2,
-              flexShrink: 0,
-            }}
-          >
-            ACCOUNT
-          </div>
-          <div className="ob-nav-time intel-page-nav-meta" style={{ marginLeft: "auto", fontSize: 9, color: "#3a5040", letterSpacing: 1 }}>
-            PROFILE{isBillingEnabled() ? " & BILLING" : " & NOTIFICATIONS"}
-          </div>
-        </header>
+        <PublicationHeader section="Account" />
 
         <div style={pageContentShellStyle()}>
           <div style={{ marginBottom: "1.25rem", paddingBottom: "1rem", borderBottom: "1px solid #1a3320" }}>
@@ -408,9 +364,9 @@ export default function AccountPage() {
               className="page-hero-kicker"
               style={{
                 fontFamily: "var(--font-raj), sans-serif",
-                fontSize: 10,
+                fontSize: 11,
                 letterSpacing: 4,
-                color: "#5a8068",
+                color: "#8fb09c",
                 marginBottom: 6,
                 textTransform: "uppercase",
               }}
@@ -431,7 +387,7 @@ export default function AccountPage() {
             >
               YOUR ACCOUNT
             </h1>
-            <p className="page-hero-tagline" style={{ fontSize: 11, color: "#5a8068", marginTop: 8, maxWidth: 520, lineHeight: 1.6 }}>
+            <p className="page-hero-tagline" style={{ fontSize: 11, color: "#8fb09c", marginTop: 8, maxWidth: 520, lineHeight: 1.6 }}>
               {isBillingEnabled()
                 ? "Plan status, renewal countdown, Stripe billing (card, invoices, cancel)."
                 : "Profile, saved investigations, and email notification preferences."}
@@ -439,7 +395,7 @@ export default function AccountPage() {
           </div>
 
           {loading && (
-            <div style={{ ...card, fontSize: 11, color: "#3a5040", letterSpacing: 2 }}>LOADING…</div>
+            <div style={{ ...card, fontSize: 11, color: "#86a593", letterSpacing: 2 }}>LOADING…</div>
           )}
 
           {!loading && visitor && !data && (
@@ -494,10 +450,10 @@ export default function AccountPage() {
           {!loading && data && (
             <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 560 }}>
               <div style={card}>
-                <div style={{ fontSize: 9, color: "#5a8068", letterSpacing: 2, textTransform: "uppercase", marginBottom: 8 }}>PROFILE</div>
+                <div style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, textTransform: "uppercase", marginBottom: 8 }}>PROFILE</div>
                 <div style={{ fontSize: 14, color: "#e8ffe8", marginBottom: 4 }}>{data.email}</div>
                 <div style={{ marginTop: 10, marginBottom: 6 }}>
-                  <label style={{ fontSize: 9, color: "#5a8068", letterSpacing: 2, textTransform: "uppercase", display: "block", marginBottom: 5 }}>
+                  <label style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, textTransform: "uppercase", display: "block", marginBottom: 5 }}>
                     EDIT DISPLAY NAME
                   </label>
                   <input
@@ -519,7 +475,7 @@ export default function AccountPage() {
                       outline: "none",
                     }}
                   />
-                  <div style={{ fontSize: 9, color: "#3a5040", marginTop: 5, maxWidth: 400, lineHeight: 1.5 }}>
+                  <div style={{ fontSize: 11, color: "#86a593", marginTop: 5, maxWidth: 400, lineHeight: 1.5 }}>
                     Letters, numbers, spaces, underscore, hyphen, period. Clear the field and save to remove your display name.
                   </div>
                 </div>
@@ -546,7 +502,7 @@ export default function AccountPage() {
                   {profileSaving ? "SAVING…" : "SAVE DISPLAY NAME"}
                 </button>
                 {data.member_since && (
-                  <div style={{ fontSize: 10, color: "#3a5040", marginTop: 12 }}>
+                  <div style={{ fontSize: 11, color: "#86a593", marginTop: 12 }}>
                     Member since {new Date(data.member_since).toLocaleDateString()}
                   </div>
                 )}
@@ -557,10 +513,10 @@ export default function AccountPage() {
               </div>
 
               <div style={card}>
-                <div style={{ fontSize: 9, color: "#5a8068", letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>
+                <div style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>
                   Email preferences
                 </div>
-                <p style={{ fontSize: 11, color: "#5a8068", marginTop: 0, marginBottom: 12, lineHeight: 1.6 }}>
+                <p style={{ fontSize: 11, color: "#8fb09c", marginTop: 0, marginBottom: 12, lineHeight: 1.6 }}>
                   Weekly briefing goes out Sunday 09:00 UTC.
                   {isBillingEnabled()
                     ? " High-threat alerts (75%+) require PRO access."
@@ -602,7 +558,7 @@ export default function AccountPage() {
                       />
                       <span>
                         <span style={{ display: "block", fontSize: 12, color: "#c8e8d0" }}>{label}</span>
-                        <span style={{ display: "block", fontSize: 10, color: "#3a5040", marginTop: 2 }}>{hint}</span>
+                        <span style={{ display: "block", fontSize: 11, color: "#86a593", marginTop: 2 }}>{hint}</span>
                       </span>
                     </label>
                   );
@@ -616,7 +572,7 @@ export default function AccountPage() {
                     {onAnalystPass ? (
                       <span
                         style={{
-                          fontSize: 9,
+                          fontSize: 11,
                           background: "rgba(0,255,136,0.12)",
                           border: "1px solid rgba(0,187,102,0.5)",
                           color: "#00ff88",
@@ -630,7 +586,7 @@ export default function AccountPage() {
                     ) : cancelingSubscription ? (
                       <span
                         style={{
-                          fontSize: 9,
+                          fontSize: 11,
                           background: "rgba(255,170,0,0.12)",
                           border: "1px solid rgba(255,170,0,0.5)",
                           color: "#ffcc88",
@@ -642,7 +598,7 @@ export default function AccountPage() {
                         CANCELED · ACCESS UNTIL PERIOD END
                       </span>
                     ) : (
-                      <span style={{ fontSize: 9, background: "rgba(0,255,136,0.15)", border: "1px solid rgba(0,255,136,0.4)", color: "#00ff88", padding: "2px 8px", borderRadius: 2, letterSpacing: 2 }}>ACTIVE</span>
+                      <span style={{ fontSize: 11, background: "rgba(0,255,136,0.15)", border: "1px solid rgba(0,255,136,0.4)", color: "#00ff88", padding: "2px 8px", borderRadius: 2, letterSpacing: 2 }}>ACTIVE</span>
                     )}
                   </div>
                   {onAnalystPass && (
@@ -692,7 +648,7 @@ export default function AccountPage() {
                     </div>
                   )}
                   {paidStripePro && periodHint && (
-                    <div style={{ fontSize: 11, color: "#5a8068", marginBottom: 14, letterSpacing: 0.3 }}>{periodHint}</div>
+                    <div style={{ fontSize: 11, color: "#8fb09c", marginBottom: 14, letterSpacing: 0.3 }}>{periodHint}</div>
                   )}
                   {onAnalystPass && (
                     <div style={{ marginBottom: 14 }}>
@@ -767,7 +723,7 @@ export default function AccountPage() {
                       </button>
                     )}
                   </div>
-                  <div style={{ fontSize: 10, color: "#3a5040", marginTop: 8 }}>
+                  <div style={{ fontSize: 11, color: "#86a593", marginTop: 8 }}>
                     {cancelingSubscription
                       ? "You can still use Manage billing to update payment methods or invoices. Reactivate in Stripe if you change your mind before the end date."
                       : "Change card · Invoices · Cancel ends PRO at period end unless you choose immediate cancel in Stripe."}
@@ -778,7 +734,7 @@ export default function AccountPage() {
               ) : (
                 <div style={{ ...card, borderColor: "#1a3320" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                    <span style={{ fontFamily: "var(--font-raj), sans-serif", fontSize: 22, fontWeight: 700, color: "#5a8068", letterSpacing: 3 }}>FREE</span>
+                    <span style={{ fontFamily: "var(--font-raj), sans-serif", fontSize: 22, fontWeight: 700, color: "#8fb09c", letterSpacing: 3 }}>FREE</span>
                   </div>
                   <div style={{ fontSize: 12, color: "#7aaa8a", marginBottom: 16, lineHeight: 1.7 }}>
                     {data.can_claim_trial ? (
@@ -840,14 +796,14 @@ export default function AccountPage() {
                       {checkoutLoading ? "OPENING CHECKOUT…" : "◐ UPGRADE TO PRO — $7/mo ▸"}
                     </button>
                   </div>
-                  <div style={{ fontSize: 10, color: "#3a5040", marginTop: 8 }}>
-                    Opens Stripe Checkout on this site. You can also use <strong style={{ color: "#5a8068" }}>PRO ▶</strong> in the feed header.
+                  <div style={{ fontSize: 11, color: "#86a593", marginTop: 8 }}>
+                    Opens Stripe Checkout on this site. You can also use <strong style={{ color: "#8fb09c" }}>PRO ▶</strong> in the feed header.
                   </div>
                 </div>
               ))}
 
               <div style={card}>
-                <div style={{ fontSize: 9, color: "#5a8068", letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>SETTINGS & LINKS</div>
+                <div style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>SETTINGS & LINKS</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8, fontSize: 11 }}>
                   {[
                     { href: "/privacy", label: "Privacy" },
@@ -870,13 +826,13 @@ export default function AccountPage() {
                     </Link>
                   ))}
                 </div>
-                <p style={{ fontSize: 10, color: "#3a5040", marginTop: 12, marginBottom: 0, lineHeight: 1.65 }}>
+                <p style={{ fontSize: 11, color: "#86a593", marginTop: 12, marginBottom: 0, lineHeight: 1.65 }}>
                   Display name is stored on your profile. Email and password changes use Supabase Auth (reset from sign-in).
                 </p>
               </div>
 
               <div style={{ ...card, borderColor: "rgba(255,51,51,0.25)" }}>
-                <div style={{ fontSize: 9, color: "#aa6666", letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>DANGER ZONE</div>
+                <div style={{ fontSize: 11, color: "#aa6666", letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>DANGER ZONE</div>
                 <p style={{ fontSize: 11, color: "#8a7068", marginTop: 0, marginBottom: 12, lineHeight: 1.6 }}>
                   Delete removes your login, profile, and linked app data where the database cascades. We cancel your
                   Stripe subscription first when we have a subscription id.
@@ -907,7 +863,7 @@ export default function AccountPage() {
                   </button>
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                    <label style={{ fontSize: 10, color: "#5a8068" }}>
+                    <label style={{ fontSize: 11, color: "#8fb09c" }}>
                       Type <strong style={{ color: "#ff6666" }}>DELETE</strong> to confirm
                     </label>
                     <input
@@ -962,7 +918,7 @@ export default function AccountPage() {
                           padding: "8px 16px",
                           border: "1px solid #1a3320",
                           background: "transparent",
-                          color: "#5a8068",
+                          color: "#8fb09c",
                           borderRadius: 3,
                           cursor: "pointer",
                         }}
@@ -975,7 +931,7 @@ export default function AccountPage() {
               </div>
 
               <div style={card}>
-                <div style={{ fontSize: 9, color: "#5a8068", letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>SESSION</div>
+                <div style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>SESSION</div>
                 <button
                   type="button"
                   onClick={() => void handleSignOut()}
@@ -988,7 +944,7 @@ export default function AccountPage() {
                     padding: "8px 16px",
                     border: "1px solid #1a3320",
                     background: "transparent",
-                    color: "#5a8068",
+                    color: "#8fb09c",
                     borderRadius: 3,
                     cursor: "pointer",
                   }}

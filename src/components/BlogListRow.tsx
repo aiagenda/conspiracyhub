@@ -66,7 +66,7 @@ export default function BlogListRow({
           <div style={{ display: "flex", gap: 8, marginBottom: 8, alignItems: "center", flexWrap: "wrap" }}>
             <span
               style={{
-                fontSize: 9,
+                fontSize: 11,
                 color: isLore ? "#c94dff" : categoryColor,
                 border: `1px solid ${isLore ? "#c94dff" : categoryColor}`,
                 padding: "1px 7px",
@@ -78,22 +78,22 @@ export default function BlogListRow({
               {isLore ? "hypothesis" : category}
             </span>
             {isLore && (
-              <span style={{ fontSize: 9, color: "#7a3a9a", border: "1px solid #3a1a4a", padding: "1px 7px", borderRadius: 2, letterSpacing: 1, textTransform: "uppercase" }}>
+              <span style={{ fontSize: 11, color: "#7a3a9a", border: "1px solid #3a1a4a", padding: "1px 7px", borderRadius: 2, letterSpacing: 1, textTransform: "uppercase" }}>
                 speculative
               </span>
             )}
-            <span style={{ fontSize: 9, color: "#3a5040", letterSpacing: 1 }}>{timeAgo(publishedAt)}</span>
-            <span style={{ fontSize: 9, color: isLore ? "#3a1a4a" : "#2a4030", letterSpacing: 1, marginLeft: "auto" }}>
+            <span style={{ fontSize: 11, color: "#86a593", letterSpacing: 1 }}>{timeAgo(publishedAt)}</span>
+            <span style={{ fontSize: 11, color: isLore ? "#3a1a4a" : "#2a4030", letterSpacing: 1, marginLeft: "auto" }}>
               {isLore ? "◈ DOSSIER" : "◈ AI ANALYSIS"}
             </span>
           </div>
           <h2 style={{ fontFamily: RAJ, fontSize: 18, fontWeight: 700, color: "#e8ffe8", lineHeight: 1.28, margin: "0 0 8px" }}>
             {title}
           </h2>
-          <p style={{ fontFamily: FONT, fontSize: 12, color: "#5a8068", lineHeight: 1.65, margin: "0 0 10px" }}>{excerpt}</p>
+          <p style={{ fontFamily: FONT, fontSize: 12, color: "#8fb09c", lineHeight: 1.65, margin: "0 0 10px" }}>{excerpt}</p>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {tags.slice(0, 4).map((t) => (
-              <span key={t} style={{ fontSize: 8, color: "#2a4030", border: "1px solid #0d1a10", padding: "1px 6px", borderRadius: 2 }}>
+              <span key={t} style={{ fontSize: 11, color: "#2a4030", border: "1px solid #0d1a10", padding: "1px 6px", borderRadius: 2 }}>
                 {t}
               </span>
             ))}

@@ -179,6 +179,8 @@ type CuratedItem = {
   lat: number;
   lng: number;
   risk_level: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  /** The health agency has declared it over. */
+  ended?: boolean;
   stats: OutbreakStatsRow;
 };
 
@@ -214,59 +216,60 @@ function statsHasValues(stats?: OutbreakStatsRow | null): boolean {
 }
 
 /**
- * Permanently-tracked WHO/CDC-level disease watchlist.
- * These are always shown regardless of feed availability.
+ * Diseases that are always shown. Written by hand from the linked report, last checked
+ * 1 January 2027: when you change a figure, change its `as_of` and `pubDate` too.
+ * Stored pictures get these facts when they are read, so an edit needs no paid refresh.
  */
 const CURATED_DISEASES: CuratedItem[] = [
   {
     id: "ebola",
-    title: "Ebola — Bundibugyo Virus · DRC & Uganda · PHEIC",
+    title: "Ebola: Bundibugyo virus in DR Congo",
     description:
-      "WHO declared a Public Health Emergency of International Concern on 16 May 2026 for a Bundibugyo ebolavirus outbreak in DRC and Uganda. DRC reports 906 suspected cases, 105 confirmed, and 223 suspected deaths. No approved vaccine or treatment for this strain. Transmission concentrated in Ituri, Nord-Kivu, and Sud-Kivu provinces amid active conflict. A confirmed case was evacuated to Germany for treatment.",
-    link: "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON603",
-    pubDate: "2026-05-15",
+      "The largest Ebola outbreak recorded in DR Congo is still spreading there. It had reported 13,759 confirmed cases and 6,917 deaths by 21 December 2026, most of them in Ituri and Nord-Kivu. Uganda (20 cases), Kenya (9) and Nigeria (1) reported cases too.",
+    link: "https://www.ecdc.europa.eu/en/public-health-events/2026-eip-00026/2026-12-23",
+    pubDate: "2026-12-23",
     disease: "Ebola",
     location: "drc",
     origin_country: "drc",
-    affected_countries: ["drc", "uganda", "germany"],
+    affected_countries: ["drc", "uganda", "kenya", "nigeria"],
     lat: COORDS.drc![0],
     lng: COORDS.drc![1],
     risk_level: "CRITICAL",
     stats: {
-      confirmed_cases: 112,
-      deaths: 11,
-      case_fatality_rate: "25–50%",
-      as_of: "WHO/CDC · 25 May 2026 · PHEIC declared",
+      confirmed_cases: 13_759,
+      deaths: 6_917,
+      case_fatality_rate: "50%",
+      as_of: "ECDC · DR Congo · data to 21 Dec 2026",
     },
   },
   {
     id: "h5n1",
-    title: "H5N1 Avian Influenza — Global Human Cases",
+    title: "H5N1 bird flu: human cases",
     description:
-      "H5N1 bird flu has infected 997 people globally since 2003, with 478 deaths (CFR 47.9%). In 2026, 5 new human cases and 2 deaths confirmed globally. Ongoing spillover to dairy farm workers in the US (71 A(H5) cases since Feb 2024). Recent cases in Cambodia, Bangladesh, and Mexico. WHO monitoring closely for any sign of sustained human-to-human transmission.",
-    link: "https://www.who.int/news-room/fact-sheets/detail/influenza-(avian-and-other-zoonotic)",
-    pubDate: "",
+      "Human infections remain rare. WHO counts 1,005 cases in 25 countries from 2003 to 7 October 2026, of which 479 were fatal. The most recent case in the Western Pacific region was in Cambodia, with symptoms from 24 September 2026.",
+    link: "https://cdn.who.int/media/docs/default-source/wpro---documents/emergency/surveillance/avian-influenza/ai_20261030.pdf",
+    pubDate: "2026-10-30",
     disease: "H5N1 avian influenza",
-    location: "united states",
-    origin_country: "united states",
-    affected_countries: ["united states", "cambodia", "bangladesh", "mexico", "china", "india", "vietnam"],
-    lat: COORDS["united states"]![0],
-    lng: COORDS["united states"]![1],
-    risk_level: "HIGH",
+    location: "cambodia",
+    origin_country: "cambodia",
+    affected_countries: ["cambodia"],
+    lat: COORDS.cambodia![0],
+    lng: COORDS.cambodia![1],
+    risk_level: "MEDIUM",
     stats: {
-      confirmed_cases: 997,
-      deaths: 478,
-      case_fatality_rate: "47.9%",
-      as_of: "WHO · cumulative 2003–Mar 2026 · 5 new cases in 2026",
+      confirmed_cases: 1_005,
+      deaths: 479,
+      case_fatality_rate: "47.6%",
+      as_of: "WHO · total since 2003 · to 7 Oct 2026",
     },
   },
   {
     id: "mpox",
-    title: "Mpox — Clade Ib · Africa & International Spread",
+    title: "Mpox: Africa and international spread",
     description:
-      "Mpox clade Ib remains a WHO PHEIC. Africa leads with 1,235 confirmed cases in March 2026. Madagascar (656 cases/6 wks) and DRC drive African spread. Pakistan reported a hospital cluster with 29 confirmed cases and 8 deaths among neonates. Community transmission of clade Ib confirmed in Colombia, Denmark, Ecuador, Portugal, Singapore, Spain, and the United Kingdom.",
-    link: "https://www.who.int/news-room/fact-sheets/detail/monkeypox",
-    pubDate: "2026-04-30",
+      "WHO recorded 56,356 confirmed cases and 227 deaths in 100 countries from January 2025 to February 2026. In February 2026 the African region reported more than half of the cases. Later world totals were not available when this was checked.",
+    link: "https://cdn.who.int/media/docs/default-source/_sage-2026/multi-country-outbreak-of-mpox--external-situation-report_64.pdf",
+    pubDate: "2026-02-28",
     disease: "Mpox",
     location: "drc",
     origin_country: "drc",
@@ -275,40 +278,41 @@ const CURATED_DISEASES: CuratedItem[] = [
     lng: COORDS.drc![1],
     risk_level: "HIGH",
     stats: {
-      confirmed_cases: 44_542,
-      deaths: 198,
+      confirmed_cases: 56_356,
+      deaths: 227,
       case_fatality_rate: "0.4%",
-      as_of: "WHO Sitrep #65 · 30 Apr 2026 · 48-country spread",
+      as_of: "WHO situation report 64 · Jan 2025 – Feb 2026",
     },
   },
   {
     id: "marburg",
-    title: "Marburg Virus — Watchlist · Ethiopia Outbreak Ended",
+    title: "Marburg virus: Ethiopia outbreak ended",
     description:
-      "The 2025–2026 Ethiopia Marburg outbreak (14 confirmed cases, 9 deaths) was declared over on 26 January 2026. No active outbreak as of May 2026. WHO maintains heightened vigilance given repeated spillovers from fruit bat reservoirs across East Africa. Previous outbreaks: Tanzania (Mar 2025), Rwanda (Dec 2024). Next spillover risk remains elevated.",
+      "Ethiopia declared its Marburg outbreak over on 26 January 2026, after 42 days without a new case. There were 14 confirmed cases, nine of them fatal, and five probable cases, all fatal.",
     link: "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON592",
     pubDate: "2026-01-26",
     disease: "Marburg virus",
     location: "ethiopia",
     origin_country: "ethiopia",
-    affected_countries: ["ethiopia", "tanzania", "kenya", "rwanda", "uganda"],
+    affected_countries: ["ethiopia"],
     lat: COORDS.ethiopia![0],
     lng: COORDS.ethiopia![1],
-    risk_level: "MEDIUM",
+    risk_level: "LOW",
+    ended: true,
     stats: {
       confirmed_cases: 14,
       deaths: 9,
       case_fatality_rate: "64%",
-      as_of: "WHO · Ethiopia outbreak ended 26 Jan 2026",
+      as_of: "WHO · declared over 26 Jan 2026",
     },
   },
   {
     id: "dengue",
-    title: "Dengue Fever — Record Global Transmission",
+    title: "Dengue: worldwide in 2026",
     description:
-      "Record-breaking dengue transmission continues globally. Brazil exceeded 7 million cases in 2024; trend continues in 2025–2026. Aedes aegypti range expanding due to climate change across Americas, Southeast Asia, and now Southern Europe. Severe dengue mortality rising. Over 100 countries affected.",
-    link: "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue",
-    pubDate: "",
+      "More than 3 million cases and more than 2,000 deaths were reported worldwide from the start of 2026 to the beginning of December. That is fewer than in the same period of 2025.",
+    link: "https://www.ecdc.europa.eu/en/dengue-monthly",
+    pubDate: "2026-12-11",
     disease: "Dengue fever",
     location: "brazil",
     origin_country: "brazil",
@@ -317,52 +321,53 @@ const CURATED_DISEASES: CuratedItem[] = [
     lng: COORDS.brazil![1],
     risk_level: "MEDIUM",
     stats: {
-      confirmed_cases: 7_500_000,
-      deaths: 6_200,
-      case_fatality_rate: "0.08%",
-      as_of: "WHO · global dengue 2024–2026",
+      confirmed_cases: 3_000_000,
+      deaths: 2_000,
+      case_fatality_rate: "under 0.1%",
+      as_of: "ECDC · at least · Jan – early Dec 2026",
     },
   },
   {
     id: "cholera",
-    title: "Cholera — Sub-Saharan Africa & Middle East",
+    title: "Cholera: Africa and the Eastern Mediterranean",
     description:
-      "Cholera 7th pandemic continues across Africa and the Middle East. WHO reported 700,000+ cases in 44 countries in 2024, with ongoing spread in 2025–2026. Sub-Saharan Africa, the Horn of Africa, and conflict zones remain most affected. Vaccine shortages and displacement crises driving sustained transmission.",
-    link: "https://www.who.int/news-room/fact-sheets/detail/cholera",
-    pubDate: "",
+      "In 2025, 47 countries reported 451,499 cases and 7,870 deaths to WHO. Cases fell compared with 2024, but deaths rose by 30 percent to the highest annual number since 1999. WHO considers the global risk very high.",
+    link: "https://www.who.int/emergencies/situations/cholera-upsurge",
+    pubDate: "2025-12-31",
     disease: "Cholera",
     location: "nigeria",
     origin_country: "nigeria",
     affected_countries: ["nigeria", "somalia", "ethiopia", "drc", "sudan", "kenya", "mozambique", "zambia", "cameroon"],
     lat: COORDS.nigeria![0],
     lng: COORDS.nigeria![1],
-    risk_level: "MEDIUM",
+    risk_level: "HIGH",
     stats: {
-      confirmed_cases: 700_000,
-      deaths: 4_000,
-      case_fatality_rate: "0.6%",
-      as_of: "WHO · 44-country cholera wave 2024–25",
+      confirmed_cases: 451_499,
+      deaths: 7_870,
+      case_fatality_rate: "1.7%",
+      as_of: "WHO · full year 2025",
     },
   },
   {
     id: "hantavirus",
-    title: "Andes Hantavirus — MV Hondius · International Outbreak",
+    title: "Andes hantavirus: MV Hondius outbreak ended",
     description:
-      "Active international Andes hantavirus outbreak linked to the Dutch cruise ship MV Hondius (departed Ushuaia, Argentina, 1 April 2026). As of 26 May 2026: 13 cases (11 confirmed + 2 probable), 3 deaths. Cases confirmed in Canada (BC), Netherlands, Germany, France, Spain, USA, Switzerland, UK, and Australia. Unlike other hantaviruses, Andes virus is capable of person-to-person transmission. Canadian health authorities confirmed Canada's first-ever Andes hantavirus case on 16 May 2026.",
+      "WHO declared this cruise ship outbreak over on 2 July 2026. There were 13 cases: 12 confirmed and one probable. All known contacts had finished quarantine by the end of June.",
     link: "https://www.ecdc.europa.eu/en/infectious-disease-topics/hantavirus-infection/surveillance-and-updates/andes-hantavirus-outbreak",
-    pubDate: "2026-05-02",
+    pubDate: "2026-07-02",
     disease: "Hantavirus",
     location: "argentina",
     origin_country: "argentina",
     affected_countries: ["argentina", "canada", "netherlands", "germany", "france", "spain", "united states", "switzerland", "united kingdom", "australia"],
     lat: COORDS.argentina![0],
     lng: COORDS.argentina![1],
-    risk_level: "HIGH",
+    risk_level: "LOW",
+    ended: true,
     stats: {
-      confirmed_cases: 13,
+      confirmed_cases: 12,
       deaths: 3,
       case_fatality_rate: "23%",
-      as_of: "ECDC/PHAC · 26 May 2026 · MV Hondius outbreak",
+      as_of: "ECDC · declared over 2 Jul 2026",
     },
   },
 ];
@@ -445,7 +450,30 @@ function ensureOutbreakGeo(row: OutbreakRow): OutbreakRow {
   };
 }
 
-function sanitizeOutbreakRow(row: OutbreakRow): OutbreakRow {
+/** A listed disease shows the checked facts, not figures mixed in from news or an older stored copy. */
+export function withCuratedFacts(row: OutbreakRow): OutbreakRow {
+  const known = CURATED_DISEASES.find(({ id }) => String(row.id ?? "").startsWith(`ob-curated-${id}-`));
+  if (!known) return row;
+  return {
+    ...row,
+    title: known.title,
+    description: known.description,
+    source_url: known.link,
+    published_at: known.pubDate,
+    location: known.location,
+    origin_country: known.origin_country,
+    affected_countries: known.affected_countries,
+    lat: known.lat,
+    lng: known.lng,
+    risk_level: known.risk_level,
+    ended: known.ended ?? false,
+    stats: known.stats,
+    key_facts: [],
+  };
+}
+
+function sanitizeOutbreakRow(input: OutbreakRow): OutbreakRow {
+  const row = withCuratedFacts(input);
   const keyFacts = Array.isArray(row.key_facts)
     ? row.key_facts.map((f) => cleanOutbreakBlurb(String(f))).filter(Boolean)
     : [];
@@ -556,11 +584,19 @@ function scrubConspiracyIntel(row: OutbreakRow): OutbreakRow {
   };
 }
 
+/** The most serious running outbreak opens the page; finished ones close the list. */
+export function activeFirst(rows: OutbreakRow[]): OutbreakRow[] {
+  const risk = (row: OutbreakRow) => RISK_ORDER[String(row.risk_level)] ?? 0;
+  return sortByPublishedAtDesc(rows).sort(
+    (a, b) => Number(Boolean(a.ended)) - Number(Boolean(b.ended)) || risk(b) - risk(a),
+  );
+}
+
 function sanitizeOutbreakPayload(data: OutbreakPayload): OutbreakPayload {
   if (!Array.isArray(data.outbreaks)) return data;
   return {
     ...data,
-    outbreaks: data.outbreaks.map((row) => sanitizeOutbreakRow(row as OutbreakRow)),
+    outbreaks: activeFirst(data.outbreaks.map((row) => sanitizeOutbreakRow(row as OutbreakRow))),
   };
 }
 

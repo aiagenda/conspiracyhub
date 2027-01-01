@@ -76,10 +76,8 @@ export default function SendFeedbackWidget() {
           setOpen(true);
         }}
         style={{
-          position: "fixed",
-        right: 20,
-        bottom: 20,
-          zIndex: 90,
+          display: "block",
+          margin: "14px 28px 14px auto",
           fontFamily: RAJ,
           fontSize: 11,
           fontWeight: 700,
@@ -91,7 +89,6 @@ export default function SendFeedbackWidget() {
           background: "rgba(5,12,7,0.92)",
           color: "#00ff88",
           cursor: "pointer",
-          boxShadow: "0 4px 24px rgba(0,0,0,0.45)",
         }}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -132,7 +129,7 @@ export default function SendFeedbackWidget() {
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14 }}>
               <div>
-                <div style={{ fontSize: 9, color: "#5a8068", letterSpacing: 3, marginBottom: 4 }}>SITE FEEDBACK</div>
+                <div style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 3, marginBottom: 4 }}>SITE FEEDBACK</div>
                 <h2 id="feedback-dialog-title" style={{ fontFamily: RAJ, fontSize: 18, fontWeight: 700, color: "#00ff88", margin: 0, letterSpacing: 1 }}>
                   Ideas & fixes
                 </h2>
@@ -143,7 +140,7 @@ export default function SendFeedbackWidget() {
                 style={{
                   background: "transparent",
                   border: "1px solid #1a3320",
-                  color: "#5a8068",
+                  color: "#8fb09c",
                   fontSize: 12,
                   padding: "4px 10px",
                   borderRadius: 3,
@@ -161,7 +158,7 @@ export default function SendFeedbackWidget() {
             {status === "done" ? (
               <div style={{ padding: "16px 0", textAlign: "center" }}>
                 <div style={{ fontFamily: RAJ, fontSize: 16, color: "#00ff88", marginBottom: 8 }}>Thank you</div>
-                <div style={{ fontSize: 12, color: "#5a8068" }}>We read every message.</div>
+                <div style={{ fontSize: 12, color: "#8fb09c" }}>We read every message.</div>
                 <button
                   type="button"
                   onClick={() => {
@@ -187,12 +184,12 @@ export default function SendFeedbackWidget() {
               </div>
             ) : (
               <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                <div style={{ fontSize: 10, color: "#3a5040", wordBreak: "break-all" }}>
-                  Page: <span style={{ color: "#5a8068" }}>{pathname || "/"}</span>
+                <div style={{ fontSize: 11, color: "#86a593", wordBreak: "break-all" }}>
+                  Page: <span style={{ color: "#8fb09c" }}>{pathname || "/"}</span>
                 </div>
                 <div className="feedback-form-two-col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   <div>
-                    <label style={{ fontSize: 9, color: "#5a8068", letterSpacing: 1, display: "block", marginBottom: 4 }}>NAME <span style={{ color: "#3a5040" }}>(optional)</span></label>
+                    <label style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 1, display: "block", marginBottom: 4 }}>NAME <span style={{ color: "#86a593" }}>(optional)</span></label>
                     <input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -212,7 +209,7 @@ export default function SendFeedbackWidget() {
                     />
                   </div>
                   <div>
-                    <label style={{ fontSize: 9, color: "#5a8068", letterSpacing: 1, display: "block", marginBottom: 4 }}>EMAIL <span style={{ color: "#00bb66" }}>*</span></label>
+                    <label style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 1, display: "block", marginBottom: 4 }}>EMAIL <span style={{ color: "#00bb66" }}>*</span></label>
                     <input
                       required
                       type="email"
@@ -235,7 +232,7 @@ export default function SendFeedbackWidget() {
                   </div>
                 </div>
                 <div>
-                  <label style={{ fontSize: 9, color: "#5a8068", letterSpacing: 1, display: "block", marginBottom: 4 }}>MESSAGE <span style={{ color: "#00bb66" }}>*</span></label>
+                  <label style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 1, display: "block", marginBottom: 4 }}>MESSAGE <span style={{ color: "#00bb66" }}>*</span></label>
                   <textarea
                     required
                     value={message}
@@ -258,12 +255,12 @@ export default function SendFeedbackWidget() {
                       outline: "none",
                     }}
                   />
-                  <div style={{ fontSize: 9, color: "#2a4030", marginTop: 4 }}>{message.length} / 3500</div>
+                  <div style={{ fontSize: 11, color: "#2a4030", marginTop: 4 }}>{message.length} / 3500</div>
                 </div>
                 {status === "error" && (
                   <div style={{ fontSize: 11, color: "#ff8888", border: "1px solid rgba(255,51,51,0.35)", padding: "8px 10px", borderRadius: 3 }}>{errorMsg}</div>
                 )}
-                <div style={{ fontSize: 9, color: "#2a4030", letterSpacing: 1 }}><span style={{ color: "#00bb66" }}>*</span> required fields</div>
+                <div style={{ fontSize: 11, color: "#2a4030", letterSpacing: 1 }}><span style={{ color: "#00bb66" }}>*</span> required fields</div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 2 }}>
                   <button
                     type="submit"
@@ -288,7 +285,7 @@ export default function SendFeedbackWidget() {
                   <a
                     href="/contact"
                     onClick={() => setOpen(false)}
-                    style={{ fontSize: 10, color: "#5a8068", alignSelf: "center", textDecoration: "underline" }}
+                    style={{ fontSize: 11, color: "#8fb09c", alignSelf: "center", textDecoration: "underline" }}
                   >
                     Full contact form →
                   </a>

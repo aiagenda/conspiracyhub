@@ -264,9 +264,9 @@ export default function AuthModal({
             style={{
               background: "transparent",
               border: "1px solid #1a3320",
-              color: "#5a8068",
+              color: "#8fb09c",
               fontFamily: "inherit",
-              fontSize: 10,
+              fontSize: 11,
               padding: "4px 9px",
               borderRadius: 2,
               cursor: "pointer",
@@ -315,7 +315,7 @@ export default function AuthModal({
                     style={{
                       fontFamily: MONO,
                       fontSize: 11,
-                      color: "#5a8068",
+                      color: "#8fb09c",
                       lineHeight: 1.75,
                       margin: 0,
                       letterSpacing: 0.3,
@@ -334,7 +334,7 @@ export default function AuthModal({
                     background: "rgba(0,20,10,0.45)",
                   }}
                 >
-                  <div style={{ fontSize: 8, color: "#3a5040", letterSpacing: 2, textTransform: "uppercase", marginBottom: 6 }}>
+                  <div style={{ fontSize: 11, color: "#86a593", letterSpacing: 2, textTransform: "uppercase", marginBottom: 6 }}>
                     Target address
                   </div>
                   <div
@@ -355,7 +355,7 @@ export default function AuthModal({
                     padding: "0 0 0 18px",
                     width: "100%",
                     fontFamily: MONO,
-                    fontSize: 10,
+                    fontSize: 11,
                     color: "#4a7058",
                     lineHeight: 1.85,
                     letterSpacing: 0.2,
@@ -431,7 +431,7 @@ export default function AuthModal({
                 style={{
                   fontFamily: MONO,
                   fontSize: 11,
-                  color: "#5a8068",
+                  color: "#8fb09c",
                   lineHeight: 1.75,
                   margin: 0,
                   letterSpacing: 0.3,
@@ -471,7 +471,7 @@ export default function AuthModal({
                     background: "rgba(0,20,10,0.45)",
                   }}
                 >
-                  <div style={{ fontSize: 8, color: "#3a5040", letterSpacing: 2, textTransform: "uppercase", marginBottom: 6 }}>
+                  <div style={{ fontSize: 11, color: "#86a593", letterSpacing: 2, textTransform: "uppercase", marginBottom: 6 }}>
                     Target address
                   </div>
                   <div
@@ -493,7 +493,7 @@ export default function AuthModal({
                     padding: "0 0 0 18px",
                     width: "100%",
                     fontFamily: MONO,
-                    fontSize: 10,
+                    fontSize: 11,
                     color: "#4a7058",
                     lineHeight: 1.85,
                     letterSpacing: 0.2,
@@ -535,7 +535,7 @@ export default function AuthModal({
               {signupSuccess.mode === "confirm_email" ? "Understood — close" : "Continue ▶"}
             </button>
 
-            <div style={{ fontSize: 8, color: "#2a4030", letterSpacing: 1.2, textAlign: "center" }}>
+            <div style={{ fontSize: 11, color: "#2a4030", letterSpacing: 1.2, textAlign: "center" }}>
               LINK EXPIRES PER SUPABASE POLICY · RESEND FROM LOGIN IF NEEDED
             </div>
               </>
@@ -548,8 +548,8 @@ export default function AuthModal({
                 <p
                   style={{
                     fontFamily: MONO,
-                    fontSize: 10,
-                    color: "#5a8068",
+                    fontSize: 11,
+                    color: "#8fb09c",
                     lineHeight: 1.65,
                     margin: 0,
                     letterSpacing: 0.2,
@@ -560,8 +560,8 @@ export default function AuthModal({
                 <div>
                   <label
                     style={{
-                      fontSize: 9,
-                      color: "#5a8068",
+                      fontSize: 11,
+                      color: "#8fb09c",
                       letterSpacing: 2,
                       textTransform: "uppercase",
                       display: "block",
@@ -624,9 +624,9 @@ export default function AuthModal({
                   style={{
                     background: "transparent",
                     border: "none",
-                    color: "#5a8068",
+                    color: "#8fb09c",
                     fontFamily: MONO,
-                    fontSize: 10,
+                    fontSize: 11,
                     letterSpacing: 1,
                     cursor: "pointer",
                     textDecoration: "underline",
@@ -674,7 +674,7 @@ export default function AuthModal({
                   border: "1px solid rgba(0,187,102,0.4)",
                   background: "rgba(0,255,136,0.06)",
                   fontFamily: MONO,
-                  fontSize: 10,
+                  fontSize: 11,
                   color: "#9ac8b0",
                   lineHeight: 1.6,
                   letterSpacing: 0.3,
@@ -699,8 +699,8 @@ export default function AuthModal({
               <div>
                 <label
                   style={{
-                    fontSize: 9,
-                    color: "#5a8068",
+                    fontSize: 11,
+                    color: "#8fb09c",
                     letterSpacing: 2,
                     textTransform: "uppercase",
                     display: "block",
@@ -729,8 +729,8 @@ export default function AuthModal({
               <div>
                 <label
                   style={{
-                    fontSize: 9,
-                    color: "#5a8068",
+                    fontSize: 11,
+                    color: "#8fb09c",
                     letterSpacing: 2,
                     textTransform: "uppercase",
                     display: "block",
@@ -764,9 +764,9 @@ export default function AuthModal({
                       marginTop: 8,
                       background: "transparent",
                       border: "none",
-                      color: "#5a8068",
+                      color: "#8fb09c",
                       fontFamily: MONO,
-                      fontSize: 9,
+                      fontSize: 11,
                       letterSpacing: 1,
                       cursor: "pointer",
                       padding: 0,
@@ -820,7 +820,7 @@ export default function AuthModal({
               {loading ? "AUTHENTICATING..." : tab === "signin" ? "SIGN IN ▶" : "CREATE ACCOUNT ▶"}
             </button>
 
-            <div style={{ fontSize: 9, color: "#3a5040", lineHeight: 1.7, textAlign: "center", letterSpacing: 1 }}>
+            <div style={{ fontSize: 11, color: "#86a593", lineHeight: 1.7, textAlign: "center", letterSpacing: 1 }}>
               CREDENTIALS ARE ENCRYPTED · NEVER SHARED
             </div>
               </>

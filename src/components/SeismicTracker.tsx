@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import * as d3 from "d3";
 import * as topojson from "topojson-client";
-import SiteNav from "@/components/SiteNav";
+import PublicationHeader from "@/components/PublicationHeader";
 import { pageContentShellStyle } from "@/lib/pageShell";
 import {
   magBand,
@@ -266,7 +265,7 @@ function SeismicMap({
             M{tooltip.e.mag.toFixed(1)} · {magBand(tooltip.e.mag)}
           </div>
           <div style={{ fontSize: 11, color: "#c8e8d0", marginTop: 3, lineHeight: 1.4 }}>{tooltip.e.place}</div>
-          <div style={{ fontSize: 9, color: "#5a8068", marginTop: 4 }}>{seismicTimeAgo(tooltip.e.time)}</div>
+          <div style={{ fontSize: 11, color: "#8fb09c", marginTop: 4 }}>{seismicTimeAgo(tooltip.e.time)}</div>
         </div>
       ) : null}
     </div>
@@ -335,7 +334,7 @@ function EventRow({
         >
           {ev.place}
         </span>
-        <span style={{ display: "block", fontSize: 10, color: "#5a8068", marginTop: 2, letterSpacing: 0.5 }}>
+        <span style={{ display: "block", fontSize: 11, color: "#8fb09c", marginTop: 2, letterSpacing: 0.5 }}>
           {seismicTimeAgo(ev.time)}
           {ev.depthKm != null ? ` · ${ev.depthKm.toFixed(0)} km` : ""}
           {ev.tsunami ? " · TSUNAMI" : ""}
@@ -353,11 +352,11 @@ function SelectedDetail({ ev }: { ev: SeismicEvent }) {
         <span style={{ fontFamily: RAJ, fontSize: 22, fontWeight: 700, color: col }}>
           M{ev.mag.toFixed(1)} {ev.magType}
         </span>
-        <span style={{ fontSize: 9, letterSpacing: 1.5, color: col, border: `1px solid ${col}`, borderRadius: 2, padding: "2px 7px" }}>
+        <span style={{ fontSize: 11, letterSpacing: 1.5, color: col, border: `1px solid ${col}`, borderRadius: 2, padding: "2px 7px" }}>
           {magBand(ev.mag)}
         </span>
         {ev.tsunami ? (
-          <span style={{ fontSize: 9, letterSpacing: 1.5, color: "#00d4ff", border: "1px solid #00d4ff", borderRadius: 2, padding: "2px 7px" }}>
+          <span style={{ fontSize: 11, letterSpacing: 1.5, color: "#00d4ff", border: "1px solid #00d4ff", borderRadius: 2, padding: "2px 7px" }}>
             TSUNAMI FLAG
           </span>
         ) : null}
@@ -498,37 +497,17 @@ export default function SeismicTracker() {
     <div style={{ minHeight: "100vh", background: "#050c07", color: "#c8e8d0", fontFamily: FONT }}>
       <div className="scanline" />
       <div style={{ position: "relative", zIndex: 1 }}>
-        <div className="intel-page-nav" style={{ height: 44, background: "#050c07", borderBottom: "1px solid #1a3320", display: "flex", alignItems: "center", padding: "0 16px", gap: 12 }}>
-          <div className="intel-page-nav-start" style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-            <Link href="/" style={{ fontSize: 10, color: "#5a8068", textDecoration: "none", letterSpacing: 2, border: "1px solid #1a3320", padding: "4px 10px", borderRadius: 3 }}>
-              ← FEED
-            </Link>
-          </div>
-          <div className="intel-page-nav-divider" style={{ width: 1, height: 20, background: "#1a3320", flexShrink: 0 }} />
-          <Link href="/" className="intel-page-nav-brand" style={{ fontFamily: RAJ, fontSize: 14, fontWeight: 700, color: "#00ff88", letterSpacing: 2, textDecoration: "none", flexShrink: 0 }}>
-            THE THEORIST
-          </Link>
-          <div className="intel-page-nav-divider" style={{ width: 1, height: 20, background: "#1a3320", flexShrink: 0 }} />
-          <div className="intel-page-nav-section" style={{ fontFamily: RAJ, fontSize: 11, color: "#5a8068", letterSpacing: 2, flexShrink: 0 }}>
-            SEISMIC MONITOR
-          </div>
-          <div className="intel-page-nav-menu" style={{ marginLeft: "auto", flexShrink: 0 }}>
-            <SiteNav />
-          </div>
-          <div className="intel-page-nav-meta" style={{ fontSize: 10, color: "#3a5040", letterSpacing: 1 }}>
-            USGS · EMSC{data ? ` · ${new Date(data.generated_at).toLocaleTimeString()}` : ""}
-          </div>
-        </div>
+        <PublicationHeader section="Earthquakes" />
 
         <div style={pageContentShellStyle()}>
           <div style={{ marginBottom: "1.25rem", paddingBottom: "1rem", borderBottom: "1px solid #1a3320" }}>
-            <div className="page-hero-kicker" style={{ fontFamily: RAJ, fontSize: 11, letterSpacing: 5, color: "#5a8068", marginBottom: 5, textTransform: "uppercase" }}>
+            <div className="page-hero-kicker" style={{ fontFamily: RAJ, fontSize: 11, letterSpacing: 5, color: "#8fb09c", marginBottom: 5, textTransform: "uppercase" }}>
               ■ LIVE GLOBAL EARTHQUAKE SURVEILLANCE ■
             </div>
             <h1 className="page-hero-title" style={{ fontFamily: RAJ, fontSize: 26, fontWeight: 700, color: ACCENT, letterSpacing: 2, textTransform: "uppercase", margin: "0 0 4px" }}>
               Seismic Monitor
             </h1>
-            <div className="page-hero-tagline" style={{ fontSize: 11, color: "#3a5040", letterSpacing: 2 }}>
+            <div className="page-hero-tagline" style={{ fontSize: 11, color: "#86a593", letterSpacing: 2 }}>
               USGS GEOJSON · EMSC FDSN · MAGNITUDE · DEPTH · TSUNAMI FLAG · PAGER
             </div>
           </div>
@@ -549,7 +528,7 @@ export default function SeismicTracker() {
                 { label: "TSUNAMI FLAGS", value: data.stats.tsunami, col: "#00d4ff" },
               ].map(({ label, value, col }) => (
                 <div key={label} style={{ border: "1px solid #1a3320", borderRadius: 3, padding: "8px 14px", background: "#090f0b" }}>
-                  <div className="intel-stat-label" style={{ fontSize: 9, color: "#3a5040", letterSpacing: 2, marginBottom: 3 }}>
+                  <div className="intel-stat-label" style={{ fontSize: 11, color: "#86a593", letterSpacing: 2, marginBottom: 3 }}>
                     {label}
                   </div>
                   <div className="intel-stat-value" style={{ fontFamily: RAJ, fontSize: 22, fontWeight: 700, color: col, lineHeight: 1 }}>
@@ -684,7 +663,7 @@ export default function SeismicTracker() {
                 <span
                   key={f.id}
                   style={{
-                    fontSize: 9,
+                    fontSize: 11,
                     letterSpacing: 1,
                     padding: "3px 8px",
                     borderRadius: 2,
@@ -710,7 +689,7 @@ export default function SeismicTracker() {
             {mapVisible ? (
               <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
                 <SeismicMap events={mapEvents} selected={selected} onSelect={selectEvent} />
-                <p style={{ fontSize: 10, color: "#3a5040", lineHeight: 1.6 }}>
+                <p style={{ fontSize: 11, color: "#86a593", lineHeight: 1.6 }}>
                   Official USGS and EMSC catalogs — not a detection network. Marker size tracks magnitude. Cyan ring = tsunami flag on the USGS event.
                 </p>
                 {selected ? <SelectedDetail ev={selected} /> : null}
@@ -727,10 +706,10 @@ export default function SeismicTracker() {
                   justifyContent: "space-between",
                   gap: 8,
                   fontFamily: RAJ,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: 700,
                   letterSpacing: 2,
-                  color: "#5a8068",
+                  color: "#8fb09c",
                 }}
               >
                 <span>{region === "all" ? "ALL REGIONS" : region}</span>
@@ -740,7 +719,7 @@ export default function SeismicTracker() {
               </div>
 
               {visible.length === 0 ? (
-                <div style={{ fontSize: 12, color: "#5a8068", padding: "16px 8px" }}>No events match this filter.</div>
+                <div style={{ fontSize: 12, color: "#8fb09c", padding: "16px 8px" }}>No events match this filter.</div>
               ) : (
                 <div style={{ maxHeight: 560, overflowY: "auto", display: "flex", flexDirection: "column", gap: 5, paddingRight: 3 }}>
                   {visible.slice(0, limit).map((ev) => (

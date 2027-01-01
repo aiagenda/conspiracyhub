@@ -75,7 +75,7 @@
 }
 
 .intelligence-reader-classification { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.intelligence-reader-kind { color: var(--pub-muted); border: 1px solid var(--pub-line); padding: 3px 7px; font-size: 10px; letter-spacing: .8px; }
+.intelligence-reader-kind { color: var(--pub-muted); border: 1px solid var(--pub-line); padding: 3px 7px; font-size: 11px; letter-spacing: .8px; }
 
 .editorial-reader .editorial-article-header h1 {
   font: 700 clamp(32px, 4vw, 48px)/1.12 var(--font-raj), sans-serif;
@@ -101,7 +101,7 @@
 .editorial-reader .editorial-hero { margin: 28px 0 32px; }
 .editorial-reader .editorial-hero > div { aspect-ratio: 3.4; max-height: 330px; border: 1px solid var(--pub-line); overflow: hidden; }
 .editorial-reader .editorial-hero img { filter: saturate(.85); }
-.editorial-reader .editorial-hero figcaption { font: 10px/1.6 var(--font-share-tech-mono), monospace; padding-top: 9px; }
+.editorial-reader .editorial-hero figcaption { font: 11px/1.6 var(--font-share-tech-mono), monospace; padding-top: 9px; }
 
 .editorial-reader .editorial-reading-layout { grid-template-columns: minmax(0, 1fr) 285px; gap: 44px; margin-top: 32px; }
 .editorial-reader .editorial-article-column { scroll-margin-top: 100px; }
@@ -154,9 +154,9 @@
 
 @media (max-width: 620px) {
   .editorial-reader .editorial-shell { padding: 18px 18px 48px; }
-  .editorial-reader .editorial-breadcrumb { font-size: 10px; gap: 8px; margin-bottom: 14px; }
+  .editorial-reader .editorial-breadcrumb { font-size: 11px; gap: 8px; margin-bottom: 14px; }
   .intelligence-reader-toolbar { padding: 12px; gap: 10px; margin-bottom: 25px; }
-  .intelligence-reader-workspace { font-size: 10px; letter-spacing: 1px; }
+  .intelligence-reader-workspace { font-size: 11px; letter-spacing: 1px; }
   .intelligence-reader-workspace > span { font-size: 17px; }
   .intelligence-reader-modes { width: 100%; gap: 14px; }
   .intelligence-reader-modes a { font-size: 11px; letter-spacing: .7px; }
@@ -164,7 +164,7 @@
   .intelligence-reader-current { flex-shrink: 0; }
   .editorial-reader .editorial-article-header h1 { font-size: 34px; line-height: 1.15; }
   .editorial-reader .editorial-deck { font-size: 16px; line-height: 1.7; }
-  .editorial-reader .editorial-byline { font-size: 10px; gap: 4px 12px; }
+  .editorial-reader .editorial-byline { font-size: 11px; gap: 4px 12px; }
   .editorial-reader .editorial-actions { gap: 8px; }
   .editorial-reader .editorial-actions > .publication-text-link { width: 100%; padding: 7px 0; }
   .editorial-reader .publication-button { min-height: 44px; }

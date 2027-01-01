@@ -1,11 +1,11 @@
 import InsiderRadar from "@/components/InsiderRadar";
 
 export const metadata = {
-  title: "Insider Radar | The Theorist",
-  description: "Live feed from the most credible UAP researchers, whistleblowers, investigative journalists and congressional insiders. Ross Coulthart, David Grusch, Ryan Graves and more.",
+  title: "Insider Radar",
+  description: "New videos and posts from people who speak publicly about UAP, in one place. Their own claims, not checked reporting.",
   openGraph: {
     title: "Insider Radar | The Theorist",
-    description: "Live posts from credible UAP insiders, whistleblowers and investigative journalists.",
+    description: "New videos and posts from people who speak publicly about UAP.",
   },
 };
 

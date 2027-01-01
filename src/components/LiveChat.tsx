@@ -318,9 +318,9 @@ export default function LiveChat({ articleId, generatedArticleId, articleTitle, 
                 }}
               />
               <span style={{ fontFamily: RAJ, fontSize: 12, fontWeight: 700, color: "#00ff88", letterSpacing: 2 }}>LIVE CHAT</span>
-              <span style={{ fontSize: 9, color: "#3a5040", letterSpacing: 1 }}>{online} online</span>
+              <span style={{ fontSize: 11, color: "#86a593", letterSpacing: 1 }}>{online} online</span>
             </div>
-            <div style={{ fontSize: 10, color: "#5a8068", lineHeight: 1.4 }}>
+            <div style={{ fontSize: 11, color: "#8fb09c", lineHeight: 1.4 }}>
               {articleTitle.slice(0, 55)}
               {articleTitle.length > 55 ? "…" : ""}
             </div>
@@ -331,7 +331,7 @@ export default function LiveChat({ articleId, generatedArticleId, articleTitle, 
             style={{
               background: "transparent",
               border: "none",
-              color: "#3a5040",
+              color: "#86a593",
               cursor: "pointer",
               fontSize: 16,
               padding: "0 0 0 8px",
@@ -348,15 +348,15 @@ export default function LiveChat({ articleId, generatedArticleId, articleTitle, 
         style={{ flex: 1, overflowY: "auto", padding: "10px 14px", display: "flex", flexDirection: "column", gap: 6 }}
       >
         {loading && (
-          <div style={{ textAlign: "center", color: "#2a4a30", fontSize: 10, padding: "2rem 0", letterSpacing: 2 }}>
+          <div style={{ textAlign: "center", color: "#2a4a30", fontSize: 11, padding: "2rem 0", letterSpacing: 2 }}>
             CONNECTING...
           </div>
         )}
 
         {!loading && messages.length === 0 && (
           <div style={{ textAlign: "center", padding: "2rem 0" }}>
-            <div style={{ fontSize: 10, color: "#2a4a30", letterSpacing: 2, marginBottom: 8 }}>NO MESSAGES YET</div>
-            <div style={{ fontSize: 9, color: "#1a3a20", letterSpacing: 1 }}>Be the first to share a theory</div>
+            <div style={{ fontSize: 11, color: "#2a4a30", letterSpacing: 2, marginBottom: 8 }}>NO MESSAGES YET</div>
+            <div style={{ fontSize: 11, color: "#1a3a20", letterSpacing: 1 }}>Be the first to share a theory</div>
           </div>
         )}
 
@@ -395,7 +395,7 @@ export default function LiveChat({ articleId, generatedArticleId, articleTitle, 
                   {isSystem && (
                     <span
                       style={{
-                        fontSize: 7,
+                        fontSize: 11,
                         color: "#c9a227",
                         border: "1px solid rgba(201,162,39,0.5)",
                         padding: "1px 4px",
@@ -408,14 +408,14 @@ export default function LiveChat({ articleId, generatedArticleId, articleTitle, 
                   )}
                   <span
                     style={{
-                      fontSize: 9,
+                      fontSize: 11,
                       color: isOracle ? "#00bb66" : isSystem ? "#c9a227" : isMe ? "#5a8068" : "#3a5040",
                       letterSpacing: 1,
                     }}
                   >
                     {isOracle ? "Oracle AI" : msg.author_name}
                   </span>
-                  <span style={{ fontSize: 8, color: "#1a3a20" }}>{timeAgo(msg.created_at)}</span>
+                  <span style={{ fontSize: 11, color: "#1a3a20" }}>{timeAgo(msg.created_at)}</span>
                 </div>
               )}
 
@@ -470,9 +470,9 @@ export default function LiveChat({ articleId, generatedArticleId, articleTitle, 
               background: "transparent",
               border: "none",
               borderBottom: "1px solid #1a3320",
-              color: "#5a8068",
+              color: "#8fb09c",
               fontFamily: FONT,
-              fontSize: 10,
+              fontSize: 11,
               outline: "none",
               padding: "2px 0",
               width: 120,
@@ -527,7 +527,7 @@ export default function LiveChat({ articleId, generatedArticleId, articleTitle, 
           </button>
         </div>
 
-        <div style={{ fontSize: 8, color: "#1a3a20", letterSpacing: 1, marginTop: 5 }}>
+        <div style={{ fontSize: 11, color: "#1a3a20", letterSpacing: 1, marginTop: 5 }}>
           Type <span style={{ color: "#2a5a30" }}>@oracle</span> to invoke AI analysis
         </div>
       </div>

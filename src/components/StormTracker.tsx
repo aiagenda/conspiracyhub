@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
-import SiteNav from "@/components/SiteNav";
+import PublicationHeader from "@/components/PublicationHeader";
 import StormMap, { type MapItem } from "@/components/StormMap";
 import StormNews from "@/components/StormNews";
 import { pageContentShellStyle } from "@/lib/pageShell";
@@ -167,11 +166,8 @@ export default function StormTracker({ initialTab }: { initialTab: Tab }) {
     <div className={styles.page}>
       <div className="scanline" />
       <div className={styles.above}>
-        <div className={`intel-page-nav ${styles.bar}`}>
-          <Link href="/" className={styles.back}>← FEED</Link>
-          <Link href="/" className={`intel-page-nav-brand ${styles.brand}`}>THE THEORIST</Link>
-          <div className={`intel-page-nav-menu ${styles.menu}`}><SiteNav /></div>
-        </div>
+        <PublicationHeader section="Storms" />
+
         <main style={pageContentShellStyle()}>
           <header className={styles.hero}>
             <h1>Storm Monitor</h1>

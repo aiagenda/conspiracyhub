@@ -3,17 +3,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PublicationHeader from "@/components/PublicationHeader";
 import NewsCard from "@/components/NewsCard";
-import HeadlineTicker from "@/components/HeadlineTicker";
-import IntelligenceStatus from "@/components/IntelligenceStatus";
-import SeismicFeedStrip from "@/components/SeismicFeedStrip";
 import type { NewsItem } from "@/types";
 import { getReadIds, READ_ARTICLES_EVENT } from "@/lib/readArticles";
 import { TOPICS } from "@/lib/topics";
 export type FeedNotice = "missing_supabase_env" | "empty_database" | "load_error";
 export type FeedPagination = { page: number; pageSize: number; totalCount: number; totalPages: number };
-export default function FeedScreen({ initialItems, feedNotice, feedPagination, sort = "latest", topic = "", range = "all" }: {
+export default function FeedScreen({ initialItems, feedNotice, feedPagination, sort = "latest", topic = "", range = "all", dossiers = [] }: {
   initialItems: NewsItem[]; feedNotice?: FeedNotice; feedPagination?: FeedPagination;
   sort?: "latest" | "priority"; topic?: string; range?: "week" | "all";
+  dossiers?: { slug: string; name: string; period: string }[];
 }) {
   const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
   useEffect(() => {
@@ -32,17 +30,18 @@ export default function FeedScreen({ initialItems, feedNotice, feedPagination, s
   const firstPage = !feedPagination || feedPagination.page === 1;
   return <div className="publication-page intelligence-feed intelligence-desk">
     <PublicationHeader />
-    <IntelligenceStatus />
-    <HeadlineTicker items={initialItems} />
     <div className="publication-shell">
       <section className="desk-heading">
-        <div><p className="desk-overline"><span aria-hidden="true">■</span> INDEPENDENT MINDS. CONNECTED EVIDENCE.</p><h1>Investigation feed<span aria-hidden="true">_</span></h1></div>
+        <div><h1>Conspiracy stories, checked against the record</h1><p className="desk-intro">We follow news about cover-ups, UAP and declassified programs, and show what the documents prove and what they do not.</p></div>
         <Link href="/search#research" className="desk-investigate" aria-label="Investigate a source"><span aria-hidden="true">＋</span> Investigate a source <span aria-hidden="true">↗</span></Link>
       </section>
-      {firstPage ? <div className="desk-activity"><SeismicFeedStrip compact /></div> : null}
+      {firstPage && !topic && dossiers.length ? <section className="desk-dossiers" aria-labelledby="desk-dossiers-heading">
+        <div><h2 id="desk-dossiers-heading">Start with a dossier</h2><Link href="/dossiers">All dossiers →</Link></div>
+        <ul>{dossiers.map(({ slug, name, period }) => <li key={slug}><Link href={`/dossiers/${slug}`}><strong>{name}</strong><span>{period}</span></Link></li>)}</ul>
+      </section> : null}
       <section aria-label="Browse reporting">
         <div className="desk-feed-toolbar">
-          <div className="desk-feed-label"><span className="desk-live-dot" aria-hidden="true" /><h2>{topic ? TOPICS.find(t => t.slug === topic)?.title : "The latest signals"}</h2><span>{feedPagination?.totalCount ?? initialItems.length}</span></div>
+          <div className="desk-feed-label"><span className="desk-live-dot" aria-hidden="true" /><h2>{topic ? TOPICS.find(t => t.slug === topic)?.title : "Latest news"}</h2><span>{feedPagination?.totalCount ?? initialItems.length}</span></div>
           <form action="/" method="get" className="desk-feed-filters">
             <input type="hidden" name="sort" value={sort} />
             <label><span className="desk-sr-only">Topic</span><select name="topic" defaultValue={topic} key={`topic-${topic}`} onChange={e => e.currentTarget.form?.requestSubmit()}><option value="">All topics</option>{TOPICS.map(value => <option key={value.slug} value={value.slug}>{value.title}</option>)}</select></label>

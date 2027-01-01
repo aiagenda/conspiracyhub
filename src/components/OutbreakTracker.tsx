@@ -2,14 +2,14 @@
 
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PolymarketWidget from "@/components/PolymarketWidget";
-import SiteNav from "@/components/SiteNav";
+import PublicationHeader from "@/components/PublicationHeader";
 import Link from "next/link";
 import * as d3 from "d3";
 import * as topojson from "topojson-client";
 import { pageContentShellStyle } from "@/lib/pageShell";
 import { cleanOutbreakBlurb } from "@/lib/plainText";
 import { CollapsibleSection, IntelExpandBar, IntelSectionChips } from "@/components/IntelAccordion";
-import { sortByPubDateDesc, sortByPublishedAtDesc } from "@/lib/sortByPubDate";
+import { sortByPubDateDesc } from "@/lib/sortByPubDate";
 
 const FONT = "var(--font-share-tech-mono), monospace";
 const RAJ  = "var(--font-raj), sans-serif";
@@ -45,6 +45,11 @@ const COUNTRY_FLAGS: Record<string, string> = {
   "peru": "🇵🇪", "argentina": "🇦🇷", "chile": "🇨🇱",
   "bolivia": "🇧🇴", "venezuela": "🇻🇪", "panama": "🇵🇦",
   "costa rica": "🇨🇷", "nicaragua": "🇳🇮", "kazakhstan": "🇰🇿",
+  "netherlands": "🇳🇱", "germany": "🇩🇪", "france": "🇫🇷", "spain": "🇪🇸",
+  "switzerland": "🇨🇭", "united kingdom": "🇬🇧", "australia": "🇦🇺", "canada": "🇨🇦",
+  "denmark": "🇩🇰", "singapore": "🇸🇬", "madagascar": "🇲🇬", "burundi": "🇧🇮",
+  "ecuador": "🇪🇨", "vietnam": "🇻🇳", "thailand": "🇹🇭", "mozambique": "🇲🇿",
+  "zambia": "🇿🇲", "cameroon": "🇨🇲",
   "global": "🌍",
 };
 
@@ -58,6 +63,7 @@ function countryFlag(country: string): string {
 
 function countryLabel(country: string): string {
   if (!country) return "";
+  if (country.toLowerCase() === "drc") return "DR Congo";
   return country
     .split(" ")
     .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : ""))
@@ -68,31 +74,6 @@ function countryLabel(country: string): string {
 function mapMarkerLabel(country: string, isOrigin: boolean, disease: string): string {
   if (isOrigin) return disease.toUpperCase().slice(0, 16);
   return countryLabel(country).toUpperCase().slice(0, 18);
-}
-
-function ConspiracyScoreZeroHint({
-  score,
-  hasConspiracy,
-  compact,
-}: {
-  score: number;
-  hasConspiracy: boolean;
-  compact?: boolean;
-}) {
-  if (score !== 0 || hasConspiracy) return null;
-  return (
-    <div
-      style={{
-        fontSize: compact ? 9 : 10,
-        color: "#3a5040",
-        letterSpacing: 0.4,
-        marginTop: compact ? 5 : 6,
-        lineHeight: 1.45,
-      }}
-    >
-      No documented conspiracy theories · health risk from case stats and risk badge
-    </div>
-  );
 }
 
 const ARROW_IDS: Array<[string, string]> = [
@@ -126,7 +107,7 @@ type Outbreak = {
   id:string; title:string; description:string; source_url:string; published_at:string;
   disease:string; location:string; origin_country:string; affected_countries?:string[];
   lat:number; lng:number; affectedCoords?:AffectedCoord[];
-  conspiracy_score:number; has_conspiracy:boolean;
+  conspiracy_score:number; has_conspiracy:boolean; ended?:boolean;
   theories:Theory[]; patents:Patent[]; key_facts:string[];
   verdict:string; risk_level:string;
   localNews?: LocalNews[];
@@ -1167,16 +1148,16 @@ function WorldMap({
           <div style={{fontFamily:RAJ,fontSize:13,fontWeight:700,color:"#e8ffe8",marginBottom:2}}>
             {countryFlag(tooltip.country)} {tooltip.o.disease}
           </div>
-          <div style={{fontSize:9,color:"#5a8068",letterSpacing:1,marginBottom:4}}>{countryLabel(tooltip.country).toUpperCase()}</div>
+          <div style={{fontSize:11,color:"#8fb09c",letterSpacing:1,marginBottom:4}}>{countryLabel(tooltip.country).toUpperCase()}</div>
           {tooltip.isOrigin ? (
-            <div style={{fontSize:9,color:"#ff6633",marginBottom:5,letterSpacing:1}}>ORIGIN</div>
+            <div style={{fontSize:11,color:"#ff6633",marginBottom:5,letterSpacing:1}}>ORIGIN</div>
           ) : (
-            <div style={{fontSize:9,color:"#3a5040",marginBottom:5,letterSpacing:0.5}}>
+            <div style={{fontSize:11,color:"#86a593",marginBottom:5,letterSpacing:0.5}}>
               SPREAD · from {countryFlag(outbreakOrigin(tooltip.o))} {countryLabel(outbreakOrigin(tooltip.o))}
             </div>
           )}
           {(tooltip.o.affected_countries ?? []).length > 1 && (
-            <div style={{fontSize:9,color:"#3a5040",marginBottom:5,letterSpacing:0.5}}>
+            <div style={{fontSize:11,color:"#86a593",marginBottom:5,letterSpacing:0.5}}>
               {countryFlag(outbreakOrigin(tooltip.o))} →{" "}
               {(tooltip.o.affected_countries ?? [])
                 .filter(c => c !== outbreakOrigin(tooltip.o))
@@ -1188,18 +1169,18 @@ function WorldMap({
             </div>
           )}
           <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
-            <span style={{fontSize:9,color:RISK_COL(tooltip.o.risk_level,tooltip.o.conspiracy_score),border:`1px solid ${RISK_COL(tooltip.o.risk_level,tooltip.o.conspiracy_score)}`,padding:"1px 5px",borderRadius:2}}>{tooltip.o.risk_level}</span>
-            {tooltip.o.has_conspiracy&&<span style={{fontSize:9,color:"#c94dff",border:"1px solid rgba(201,77,255,0.4)",padding:"1px 5px",borderRadius:2}}>⚠ CONSPIRACY</span>}
-            {(tooltip.o.localNews?.length ?? 0) > 0 && <span style={{fontSize:9,color:"#00bb66",border:"1px solid rgba(0,187,102,0.3)",padding:"1px 5px",borderRadius:2}}>◉ {tooltip.o.localNews!.length} news</span>}
+            <span style={{fontSize:11,color:RISK_COL(tooltip.o.risk_level,tooltip.o.conspiracy_score),border:`1px solid ${RISK_COL(tooltip.o.risk_level,tooltip.o.conspiracy_score)}`,padding:"1px 5px",borderRadius:2}}>{tooltip.o.risk_level}</span>
+            {tooltip.o.has_conspiracy&&<span style={{fontSize:11,color:"#c94dff",border:"1px solid rgba(201,77,255,0.4)",padding:"1px 5px",borderRadius:2}}>⚠ CONSPIRACY</span>}
+            {(tooltip.o.localNews?.length ?? 0) > 0 && <span style={{fontSize:11,color:"#00bb66",border:"1px solid rgba(0,187,102,0.3)",padding:"1px 5px",borderRadius:2}}>◉ {tooltip.o.localNews!.length} news</span>}
           </div>
-          <div style={{fontSize:8,color:"#3a5040",marginTop:6}}>Click to open dossier</div>
+          <div style={{fontSize:11,color:"#86a593",marginTop:6}}>Click to open dossier</div>
         </div>
       )}
       <div
         style={{
           fontFamily: FONT,
           fontSize: 9,
-          color: "#3a5040",
+          color: "#86a593",
           letterSpacing: 1.2,
           marginTop: 6,
           lineHeight: 1.5,
@@ -1265,18 +1246,18 @@ function OutbreakCard({
             return (
               <div style={{ display: "flex", alignItems: "center", gap: 3, flexWrap: "wrap", marginTop: 4 }}>
                 <span style={{ fontSize: 12 }}>{countryFlag(origin)}</span>
-                <span style={{ fontSize: 10, color: "#ff6633", letterSpacing: 0.5, fontFamily: FONT }}>{countryLabel(origin)}</span>
+                <span style={{ fontSize: 11, color: "#ff6633", letterSpacing: 0.5, fontFamily: FONT }}>{countryLabel(origin)}</span>
                 {spread.length > 0 && (
                   <>
                     <span style={{ color: "#1a5028", fontSize: 11, marginInline: 1 }}>──→</span>
                     {spread.map((c) => (
                       <span key={c} style={{ display: "flex", alignItems: "center", gap: 2 }}>
                         <span style={{ fontSize: 12 }}>{countryFlag(c)}</span>
-                        <span style={{ fontSize: 10, color: "#5a8068", letterSpacing: 0.5, fontFamily: FONT }}>{countryLabel(c)}</span>
+                        <span style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 0.5, fontFamily: FONT }}>{countryLabel(c)}</span>
                       </span>
                     ))}
                     {(o.affected_countries ?? []).filter((c) => c !== origin).length > 3 && (
-                      <span style={{ fontSize: 10, color: "#3a5040", fontFamily: FONT }}>
+                      <span style={{ fontSize: 11, color: "#86a593", fontFamily: FONT }}>
                         +{(o.affected_countries ?? []).filter((c) => c !== origin).length - 3}
                       </span>
                     )}
@@ -1304,7 +1285,7 @@ function OutbreakCard({
               letterSpacing: 1,
             }}
           >
-            {o.risk_level}
+            {o.ended ? "ENDED" : o.risk_level}
           </span>
           {o.has_conspiracy && (
             <span
@@ -1338,27 +1319,15 @@ function OutbreakCard({
       </div>
       <div
         className="ob-plain-text"
-        style={{ fontSize: 11, color: "#5a8068", lineHeight: 1.65, marginBottom: 9, minWidth: 0 }}
+        style={{ fontSize: 11, color: "#8fb09c", lineHeight: 1.65, marginBottom: 9, minWidth: 0 }}
       >
         {desc.slice(0, 110)}
         {desc.length > 110 ? "..." : ""}
       </div>
-      <div style={{ marginBottom: 4 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 5 }}>
-          <div style={{ fontSize: 9, color: "#3a5040", letterSpacing: 1.2, flexShrink: 0 }}>
-            CONSPIRACY SCORE
-          </div>
-          <div style={{ fontFamily: RAJ, fontSize: 14, fontWeight: 700, color: col, flexShrink: 0 }}>
-            {o.conspiracy_score}%
-          </div>
-        </div>
-        <div style={{ height: 2, background: "#1a3320", borderRadius: 1, overflow: "hidden" }}>
-          <div style={{ height: "100%", width: `${o.conspiracy_score}%`, background: col, borderRadius: 1 }} />
-        </div>
-        {o.conspiracy_score === 0 && !o.has_conspiracy ? (
-          <ConspiracyScoreZeroHint score={o.conspiracy_score} hasConspiracy={o.has_conspiracy} compact />
-        ) : null}
-      </div>
+      {o.has_conspiracy ? (
+        <div style={{ fontSize: 11, color: "#c94dff", marginBottom: 4 }}>Conspiracy score {o.conspiracy_score}%</div>
+      ) : null}
+      {o.stats?.as_of ? <div style={{ fontSize: 11, color: "#8aa896", lineHeight: 1.5 }}>{o.stats.as_of}</div> : null}
       <div
         style={{
           marginTop: 8,
@@ -1367,7 +1336,7 @@ function OutbreakCard({
           background: vs.bg,
           border: `1px solid ${vs.border}`,
           borderRadius: 2,
-          fontSize: 10,
+          fontSize: 11,
           color: vs.col,
           letterSpacing: 1,
         }}
@@ -1375,7 +1344,7 @@ function OutbreakCard({
         {o.verdict.replace(/_/g, " ")}
       </div>
       {selected ? (
-        <div style={{ fontSize: 9, color: "#3a5040", letterSpacing: 1.5, marginTop: 8, textAlign: "right" }}>
+        <div style={{ fontSize: 11, color: "#86a593", letterSpacing: 1.5, marginTop: 8, textAlign: "right" }}>
           {detailLevel === "full" ? "TAP TO CLOSE" : "TAP TO EXPAND"}
         </div>
       ) : null}
@@ -1408,20 +1377,20 @@ function OutbreakStatsBar({ stats, compact }: { stats?: OutbreakStats; compact?:
     <div style={{ marginTop: compact ? 0 : 8 }}>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <div style={{ flex: 1, minWidth: 72, background: "rgba(0,187,102,0.06)", border: "1px solid rgba(0,187,102,0.2)", borderRadius: 3, padding: compact ? "6px 8px" : "7px 10px", textAlign: "center" }}>
-          <div style={{ fontSize: labelSize, color: "#5a8068", letterSpacing: 2, marginBottom: 3 }}>CONFIRMED CASES</div>
+          <div style={{ fontSize: labelSize, color: "#8fb09c", letterSpacing: 2, marginBottom: 3 }}>CONFIRMED CASES</div>
           <div style={{ fontFamily: RAJ, fontSize, fontWeight: 700, color: stats.confirmed_cases != null ? "#00bb66" : "#3a5040", lineHeight: 1 }}>
             {fmtOutbreakStat(stats.confirmed_cases)}
           </div>
         </div>
         <div style={{ flex: 1, minWidth: 72, background: "rgba(255,85,85,0.06)", border: "1px solid rgba(255,85,85,0.2)", borderRadius: 3, padding: compact ? "6px 8px" : "7px 10px", textAlign: "center" }}>
-          <div style={{ fontSize: labelSize, color: "#5a8068", letterSpacing: 2, marginBottom: 3 }}>DEATHS</div>
+          <div style={{ fontSize: labelSize, color: "#8fb09c", letterSpacing: 2, marginBottom: 3 }}>DEATHS</div>
           <div style={{ fontFamily: RAJ, fontSize, fontWeight: 700, color: stats.deaths != null ? "#ff5555" : "#3a5040", lineHeight: 1 }}>
             {fmtOutbreakStat(stats.deaths)}
           </div>
         </div>
         {(stats.case_fatality_rate != null || stats.confirmed_cases != null || stats.deaths != null) && (
           <div style={{ flex: 1, minWidth: 72, background: "rgba(255,170,0,0.06)", border: "1px solid rgba(255,170,0,0.2)", borderRadius: 3, padding: compact ? "6px 8px" : "7px 10px", textAlign: "center" }}>
-            <div style={{ fontSize: labelSize, color: "#5a8068", letterSpacing: 2, marginBottom: 3 }}>CASE FATALITY</div>
+            <div style={{ fontSize: labelSize, color: "#8fb09c", letterSpacing: 2, marginBottom: 3 }}>CASE FATALITY</div>
             <div style={{ fontFamily: RAJ, fontSize, fontWeight: 700, color: stats.case_fatality_rate ? "#ffaa00" : "#3a5040", lineHeight: 1 }}>
               {stats.case_fatality_rate ?? "—"}
             </div>
@@ -1429,7 +1398,7 @@ function OutbreakStatsBar({ stats, compact }: { stats?: OutbreakStats; compact?:
         )}
       </div>
       {stats.as_of ? (
-        <div style={{ fontSize: 9, color: "#3a5040", letterSpacing: 1, marginTop: 6, textAlign: "center" }}>
+        <div style={{ fontSize: 11, color: "#86a593", letterSpacing: 1, marginTop: 6, textAlign: "center" }}>
           {stats.as_of}
         </div>
       ) : null}
@@ -1445,10 +1414,10 @@ function OutbreakCriticalAlerts({ news }: { news: LocalNews[] }) {
 
   return (
     <div style={{ marginBottom: 4 }}>
-      <div style={{ fontSize: 10, color: "#ff5555", letterSpacing: 2, marginBottom: 10, textTransform: "uppercase", display: "flex", alignItems: "center", gap: 8 }}>
+      <div style={{ fontSize: 11, color: "#ff5555", letterSpacing: 2, marginBottom: 10, textTransform: "uppercase", display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ fontSize: 14 }}>⚠</span>
         CRITICAL UPDATES
-        <span style={{ fontSize: 9, color: "#5a8068", letterSpacing: 1, textTransform: "none" }}>
+        <span style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 1, textTransform: "none" }}>
           {alerts.length} urgent signal{alerts.length === 1 ? "" : "s"}
         </span>
       </div>
@@ -1485,11 +1454,11 @@ function OutbreakCriticalAlerts({ news }: { news: LocalNews[] }) {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6, flexWrap: "wrap" }}>
-              <span style={{ fontSize: 8, color: accent, border: `1px solid ${accent}`, padding: "2px 6px", borderRadius: 2, letterSpacing: 1.5, fontWeight: 700 }}>
+              <span style={{ fontSize: 11, color: accent, border: `1px solid ${accent}`, padding: "2px 6px", borderRadius: 2, letterSpacing: 1.5, fontWeight: 700 }}>
                 {badge}
               </span>
               {n.country ? (
-                <span style={{ fontSize: 9, color: "#7aaa8a", letterSpacing: 1 }}>
+                <span style={{ fontSize: 11, color: "#7aaa8a", letterSpacing: 1 }}>
                   {countryFlag(n.country)} {countryLabel(n.country)}
                 </span>
               ) : null}
@@ -1580,8 +1549,8 @@ function OutbreakLocalNews({ o, focusCountry }: { o: Outbreak; focusCountry?: st
         {n.title}
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: 11, color: "#5a8068", letterSpacing: 1 }}>{n.source}</span>
-        <span style={{ fontSize: 11, color: "#3a5040" }}>
+        <span style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 1 }}>{n.source}</span>
+        <span style={{ fontSize: 11, color: "#86a593" }}>
           {n.pubDate ? new Date(n.pubDate).toLocaleDateString() : ""}
         </span>
       </div>
@@ -1590,7 +1559,7 @@ function OutbreakLocalNews({ o, focusCountry }: { o: Outbreak; focusCountry?: st
 
   return (
     <>
-      <div style={{ fontSize: 11, color: "#3a5040", marginBottom: 10, letterSpacing: 1, lineHeight: 1.6 }}>
+      <div style={{ fontSize: 11, color: "#86a593", marginBottom: 10, letterSpacing: 1, lineHeight: 1.6 }}>
         {regularNews.length} regional signal{regularNews.length === 1 ? "" : "s"} from {grouped.size} region{grouped.size === 1 ? "" : "s"} — Google News · site feed · WHO/CDC sources
       </div>
       {countryOrder.map((country) => {
@@ -1622,16 +1591,16 @@ function OutbreakLocalNews({ o, focusCountry }: { o: Outbreak; focusCountry?: st
                 {countryLabel(country)}
               </span>
               {isOrigin && (
-                <span style={{ fontSize: 9, color: "#ff6633", border: "1px solid rgba(255,102,51,0.35)", padding: "1px 5px", borderRadius: 2, letterSpacing: 1 }}>
+                <span style={{ fontSize: 11, color: "#ff6633", border: "1px solid rgba(255,102,51,0.35)", padding: "1px 5px", borderRadius: 2, letterSpacing: 1 }}>
                   ORIGIN
                 </span>
               )}
               {!isOrigin && isFocused && (
-                <span style={{ fontSize: 9, color: "#ffaa00", border: "1px solid rgba(255,170,0,0.35)", padding: "1px 5px", borderRadius: 2, letterSpacing: 1 }}>
+                <span style={{ fontSize: 11, color: "#ffaa00", border: "1px solid rgba(255,170,0,0.35)", padding: "1px 5px", borderRadius: 2, letterSpacing: 1 }}>
                   SELECTED
                 </span>
               )}
-              <span style={{ marginLeft: "auto", fontSize: 10, color: "#3a5040", fontFamily: FONT }}>
+              <span style={{ marginLeft: "auto", fontSize: 11, color: "#86a593", fontFamily: FONT }}>
                 {items.length} article{items.length === 1 ? "" : "s"}
               </span>
             </div>
@@ -1651,7 +1620,7 @@ function OutbreakLocalNews({ o, focusCountry }: { o: Outbreak; focusCountry?: st
                   cursor: "pointer",
                   color: "#00bb66",
                   fontFamily: FONT,
-                  fontSize: 10,
+                  fontSize: 11,
                   letterSpacing: 1,
                   marginTop: 2,
                   width: "100%",
@@ -1715,7 +1684,7 @@ function OutbreakTheories({ o }: { o: Outbreak }) {
                   display: "flex",
                   gap: 6,
                   color: "#00bb66",
-                  fontSize: 10,
+                  fontSize: 11,
                   textDecoration: "none",
                   marginBottom: 4,
                   wordBreak: "break-all",
@@ -1758,11 +1727,11 @@ function OutbreakPatents({ o }: { o: Outbreak }) {
             (e.currentTarget as HTMLAnchorElement).style.borderColor = "rgba(255,85,85,0.2)";
           }}
         >
-          <div style={{ fontSize: 10, color: "#ff5555", letterSpacing: 1, marginBottom: 4 }}>
+          <div style={{ fontSize: 11, color: "#ff5555", letterSpacing: 1, marginBottom: 4 }}>
             {p.number} · {p.assignee}
           </div>
           <div style={{ fontFamily: RAJ, fontSize: 12, fontWeight: 700, color: "#ffe8e8" }}>{p.title}</div>
-          <div style={{ fontSize: 10, color: "#5a4040", marginTop: 4 }}>↗ View on Google Patents</div>
+          <div style={{ fontSize: 11, color: "#5a4040", marginTop: 4 }}>↗ View on Google Patents</div>
         </a>
       ))}
     </>
@@ -1803,8 +1772,8 @@ function OutbreakDetail({
       <div>
         <div
           style={{
-            fontSize: 10,
-            color: "#5a8068",
+            fontSize: 11,
+            color: "#8fb09c",
             letterSpacing: 2,
             marginBottom: 8,
             textTransform: "uppercase",
@@ -1846,27 +1815,27 @@ function OutbreakDetail({
               <div style={{ fontSize: 11, color: isFocusOrigin ? "#ff9966" : "#7aaa8a", letterSpacing: 1, marginTop: 2 }}>
                 {countryLabel(focus)}
                 {isFocusOrigin ? (
-                  <span style={{ fontSize: 9, color: "#ff6633", marginLeft: 8, letterSpacing: 2 }}>ORIGIN</span>
+                  <span style={{ fontSize: 11, color: "#ff6633", marginLeft: 8, letterSpacing: 2 }}>ORIGIN</span>
                 ) : (
-                  <span style={{ fontSize: 9, color: "#5a8068", marginLeft: 8, letterSpacing: 1 }}>
+                  <span style={{ fontSize: 11, color: "#8fb09c", marginLeft: 8, letterSpacing: 1 }}>
                     SPREAD from {countryFlag(origin)} {countryLabel(origin)}
                   </span>
                 )}
               </div>
-              <div style={{ fontSize: 9, color: "#3a5040", letterSpacing: 2, textTransform: "uppercase" }}>
-                WHO DISEASE DOSSIER
+              <div style={{ fontSize: 11, color: "#86a593", letterSpacing: 2, textTransform: "uppercase" }}>
+                Latest official figures
               </div>
             </div>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
             <span style={{ fontSize: 11, color: col, border: `1px solid ${col}`, padding: "2px 7px", borderRadius: 2 }}>
-              {o.risk_level}
+              {o.ended ? "ENDED" : o.risk_level}
             </span>
             <span style={{ fontSize: 11, padding: "2px 8px", background: vs.bg, border: `1px solid ${vs.border}`, borderRadius: 2, color: vs.col, letterSpacing: 1 }}>
               {o.verdict.replace(/_/g, " ")}
             </span>
             {(o.affected_countries ?? []).length > 1 && (
-              <span style={{ fontSize: 11, color: "#5a8068", border: "1px solid #1a3320", padding: "2px 7px", borderRadius: 2 }}>
+              <span style={{ fontSize: 11, color: "#8fb09c", border: "1px solid #1a3320", padding: "2px 7px", borderRadius: 2 }}>
                 {(o.affected_countries ?? []).length} countries
               </span>
             )}
@@ -1882,7 +1851,7 @@ function OutbreakDetail({
             if (!spread.length) return null;
             return (
               <div style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap", padding: "8px 10px", background: "rgba(255,102,51,0.04)", border: "1px solid rgba(255,102,51,0.12)", borderRadius: 3 }}>
-                <span style={{ fontSize: 9, color: "#ff6633", letterSpacing: 2, marginRight: 4 }}>SPREAD</span>
+                <span style={{ fontSize: 11, color: "#ff6633", letterSpacing: 2, marginRight: 4 }}>SPREAD</span>
                 <span style={{ fontSize: 13 }}>{countryFlag(origin)}</span>
                 <span style={{ fontSize: 11, color: origin === focus ? "#ff9966" : "#ff6633", fontFamily: RAJ, fontWeight: origin === focus ? 700 : 400 }}>{countryLabel(origin)}</span>
                 <span style={{ color: "#ff6633", fontSize: 12, opacity: 0.5, marginInline: 2 }}>→</span>
@@ -1920,9 +1889,10 @@ function OutbreakDetail({
             <OutbreakStatsBar stats={o.stats} compact />
             <OutbreakCriticalAlerts news={o.localNews ?? []} />
             <div className="intel-preview-panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {o.has_conspiracy ? (
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
-                  <div style={{ fontSize: 10, color: "#5a8068", letterSpacing: 2, marginBottom: 4 }}>
+                  <div style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, marginBottom: 4 }}>
                     CONSPIRACY SCORE
                   </div>
                   <div style={{ fontFamily: RAJ, fontSize: 28, fontWeight: 700, color: col, lineHeight: 1 }}>
@@ -1935,7 +1905,7 @@ function OutbreakDetail({
                   </div>
                 </div>
               </div>
-              <ConspiracyScoreZeroHint score={o.conspiracy_score} hasConspiracy={o.has_conspiracy} />
+              ) : null}
               <div className="ob-plain-text intel-preview-clamp" style={{ fontSize: 12, color: "#7aaa8a", lineHeight: 1.7 }}>
                 {desc}
               </div>
@@ -1953,10 +1923,10 @@ function OutbreakDetail({
             {isInline ? <OutbreakStatsBar stats={o.stats} compact /> : null}
             {isInline ? <OutbreakCriticalAlerts news={o.localNews ?? []} /> : null}
 
-            {!isInline ? (
+            {!isInline && o.has_conspiracy ? (
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
-                  <div style={{ fontSize: 10, color: "#5a8068", letterSpacing: 2, marginBottom: 4 }}>
+                  <div style={{ fontSize: 11, color: "#8fb09c", letterSpacing: 2, marginBottom: 4 }}>
                     CONSPIRACY SCORE
                   </div>
                   <div style={{ fontFamily: RAJ, fontSize: 36, fontWeight: 700, color: col, lineHeight: 1 }}>
@@ -1969,9 +1939,6 @@ function OutbreakDetail({
                   </div>
                 </div>
               </div>
-            ) : null}
-            {!isInline ? (
-              <ConspiracyScoreZeroHint score={o.conspiracy_score} hasConspiracy={o.has_conspiracy} />
             ) : null}
 
             <div className="ob-plain-text" style={{ fontSize: 12, color: "#7aaa8a", lineHeight: 1.7, minWidth: 0 }}>
@@ -1987,12 +1954,12 @@ function OutbreakDetail({
               const originFocused = isFocusOrigin;
               return (
                 <div>
-                  <div style={{ fontSize: 10, color: "#ff6633", letterSpacing: 2, marginBottom: 10, textTransform: "uppercase" }}>
+                  <div style={{ fontSize: 11, color: "#ff6633", letterSpacing: 2, marginBottom: 10, textTransform: "uppercase" }}>
                     ◈ Spread Network — {(o.affected_countries ?? []).length} affected countries
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", background: originFocused ? "rgba(255,102,51,0.12)" : "rgba(255,102,51,0.06)", border: originFocused ? "1px solid rgba(255,102,51,0.45)" : "1px solid rgba(255,102,51,0.2)", borderRadius: 3 }}>
-                      <span style={{ fontSize: 9, color: "#ff6633", border: "1px solid rgba(255,102,51,0.4)", padding: "1px 5px", borderRadius: 2, letterSpacing: 1, flexShrink: 0 }}>ORIGIN</span>
+                      <span style={{ fontSize: 11, color: "#ff6633", border: "1px solid rgba(255,102,51,0.4)", padding: "1px 5px", borderRadius: 2, letterSpacing: 1, flexShrink: 0 }}>ORIGIN</span>
                       <span style={{ fontSize: 18 }}>{countryFlag(origin)}</span>
                       <span style={{ fontFamily: RAJ, fontSize: 13, fontWeight: 700, color: "#ff9966" }}>{countryLabel(origin)}</span>
                     </div>
@@ -2003,7 +1970,7 @@ function OutbreakDetail({
                         return (
                         <div key={c} style={{ position: "relative" }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", marginBottom: 4, background: isFocused ? "rgba(255,170,0,0.08)" : "rgba(90,128,104,0.04)", border: isFocused ? "1px solid rgba(255,170,0,0.35)" : "1px solid #1a3320", borderRadius: 3, marginLeft: -1 }}>
-                            <span style={{ fontSize: 9, color: isFocused ? "#ffaa00" : "#5a8068", border: `1px solid ${isFocused ? "rgba(255,170,0,0.35)" : "#1a3320"}`, padding: "1px 5px", borderRadius: 2, letterSpacing: 1, flexShrink: 0 }}>→ SPREAD</span>
+                            <span style={{ fontSize: 11, color: isFocused ? "#ffaa00" : "#8fb09c", border: `1px solid ${isFocused ? "rgba(255,170,0,0.35)" : "#1a3320"}`, padding: "1px 5px", borderRadius: 2, letterSpacing: 1, flexShrink: 0 }}>→ SPREAD</span>
                             <span style={{ fontSize: 16 }}>{countryFlag(c)}</span>
                             <span style={{ fontFamily: RAJ, fontSize: 12, color: isFocused ? "#e8ffe8" : "#7aaa8a", fontWeight: isFocused ? 700 : 400 }}>{countryLabel(c)}</span>
                           </div>
@@ -2032,7 +1999,7 @@ function OutbreakDetail({
                 </CollapsibleSection>
               ) : (
                 <div>
-                  <div style={{ fontSize: 10, color: "#00bb66", letterSpacing: 2, marginBottom: 8, textTransform: "uppercase" }}>
+                  <div style={{ fontSize: 11, color: "#00bb66", letterSpacing: 2, marginBottom: 8, textTransform: "uppercase" }}>
                     ◉ INTELLIGENCE — {o.localNews.length} ARTICLES FROM AFFECTED REGIONS
                   </div>
                   <OutbreakLocalNews o={o} focusCountry={focus} />
@@ -2054,7 +2021,7 @@ function OutbreakDetail({
                 <div>
                   <div
                     style={{
-                      fontSize: 10,
+                      fontSize: 11,
                       color: "#c94dff",
                       letterSpacing: 2,
                       marginBottom: 8,
@@ -2082,7 +2049,7 @@ function OutbreakDetail({
                 <div>
                   <div
                     style={{
-                      fontSize: 10,
+                      fontSize: 11,
                       color: "#ff5555",
                       letterSpacing: 2,
                       marginBottom: 8,
@@ -2106,13 +2073,13 @@ function OutbreakDetail({
                 href={o.source_url}
                 target="_blank"
                 rel="noreferrer"
-                style={{ fontSize: 9, color: "#00bb66", textDecoration: "none", letterSpacing: 1 }}
+                style={{ fontSize: 11, color: "#00bb66", textDecoration: "none", letterSpacing: 1 }}
               >
                 ↗ WHO SOURCE
               </a>
               <Link
                 href={`/search?q=${encodeURIComponent(o.disease)}`}
-                style={{ fontSize: 9, color: "#5a8068", textDecoration: "none", letterSpacing: 1 }}
+                style={{ fontSize: 11, color: "#8fb09c", textDecoration: "none", letterSpacing: 1 }}
               >
                 ◈ SEARCH DATABASE
               </Link>
@@ -2262,13 +2229,11 @@ export default function OutbreakTracker() {
   const outbreaks = data?.outbreaks ?? [];
   const visible = useMemo(
     () =>
-      sortByPublishedAtDesc(
-        outbreaks.filter((o) => {
+      outbreaks.filter((o) => {
           if (filter === "conspiracy") return o.has_conspiracy;
           if (filter === "high") return o.risk_level === "HIGH" || o.risk_level === "CRITICAL";
           return true;
         }),
-      ),
     [outbreaks, filter],
   );
 
@@ -2285,42 +2250,28 @@ export default function OutbreakTracker() {
       <div style={{position:"relative",zIndex:1}}>
 
         {/* NAV */}
-        <div className="ob-tracker-nav intel-page-nav" style={{height:44,background:"#050c07",borderBottom:"1px solid #1a3320",display:"flex",alignItems:"center",padding:"0 16px",gap:12}}>
-          <div className="intel-page-nav-start" style={{display:"flex",alignItems:"center",gap:8,flexShrink:0}}>
-            <Link href="/" style={{fontSize:10,color:"#5a8068",textDecoration:"none",letterSpacing:2,border:"1px solid #1a3320",padding:"4px 10px",borderRadius:3}}>← FEED</Link>
-          </div>
-          <div className="intel-page-nav-divider" style={{width:1,height:20,background:"#1a3320",flexShrink:0}}/>
-          <Link href="/" className="intel-page-nav-brand" style={{fontFamily:RAJ,fontSize:14,fontWeight:700,color:"#00ff88",letterSpacing:2,textDecoration:"none",textShadow:"0 0 14px rgba(0,255,136,0.3)",flexShrink:0}}>THE THEORIST</Link>
-          <div className="intel-page-nav-divider" style={{width:1,height:20,background:"#1a3320",flexShrink:0}}/>
-          <div className="intel-page-nav-section" style={{fontFamily:RAJ,fontSize:11,color:"#5a8068",letterSpacing:2,flexShrink:0}}>OUTBREAK TRACKER</div>
-          <div className="intel-page-nav-menu" style={{marginLeft:"auto",flexShrink:0}}>
-            <SiteNav />
-          </div>
-          <div className="ob-nav-time intel-page-nav-meta" style={{fontSize:10,color:"#3a5040",letterSpacing:1}}>
-            WHO · GNEWS · {data?`Updated ${new Date(data.generated_at).toLocaleTimeString()}`:""}
-          </div>
-        </div>
+        <PublicationHeader section="Outbreaks" />
 
         <div style={pageContentShellStyle()}>
 
           {/* HEADER */}
           <div style={{marginBottom:"1.25rem",paddingBottom:"1rem",borderBottom:"1px solid #1a3320"}}>
-            <div className="page-hero-kicker" style={{fontFamily:RAJ,fontSize:11,letterSpacing:5,color:"#5a8068",marginBottom:5,textTransform:"uppercase"}}>■ AI-POWERED GLOBAL DISEASE SURVEILLANCE ■</div>
+            <div className="page-hero-kicker" style={{fontFamily:RAJ,fontSize:11,letterSpacing:5,color:"#8fb09c",marginBottom:5,textTransform:"uppercase"}}>Disease outbreaks worldwide</div>
             <h1 className="ob-page-headline page-hero-title" style={{fontFamily:RAJ,fontSize:26,fontWeight:700,color:"#00ff88",letterSpacing:2,textTransform:"uppercase",textShadow:"0 0 16px rgba(0,255,136,0.2)",margin:"0 0 4px"}}>Outbreak Tracker</h1>
-            <div className="ob-page-tagline page-hero-tagline" style={{fontSize:11,color:"#3a5040",letterSpacing:2}}>WHO FEED · LOCAL NEWS EARLY SIGNALS · CONSPIRACY PATTERN DETECTION · USPTO PATENTS</div>
+            <div className="ob-page-tagline page-hero-tagline" style={{fontSize:11,color:"#86a593",letterSpacing:2}}>Figures come from the health agency report linked on each outbreak and are only as new as the date shown. Local news is added daily.</div>
           </div>
 
           {/* STATS */}
           {data&&(
             <div className="ob-stat-row intel-stat-row" style={{display:"flex",gap:10,marginBottom:"1.25rem",flexWrap:"wrap"}}>
               {[
-                {label:"ACTIVE OUTBREAKS",value:outbreaks.length,col:"#00ff88"},
+                {label:"ACTIVE OUTBREAKS",value:outbreaks.filter(o=>!o.ended).length,col:"#00ff88"},
                 {label:"HIGH/CRITICAL",value:outbreaks.filter(o=>o.risk_level==="HIGH"||o.risk_level==="CRITICAL").length,col:"#ff3333"},
-                {label:"CONSPIRACY FLAGS",value:outbreaks.filter(o=>o.has_conspiracy).length,col:"#c94dff"},
-                {label:"LOCAL NEWS FEEDS",value:outbreaks.reduce((a,o)=>a+(o.localNews?.length??0),0),col:"#00bb66"},
+                ...(outbreaks.some(o=>o.has_conspiracy)?[{label:"CONSPIRACY FLAGS",value:outbreaks.filter(o=>o.has_conspiracy).length,col:"#c94dff"}]:[]),
+                {label:"LOCAL NEWS STORIES",value:outbreaks.reduce((a,o)=>a+(o.localNews?.length??0),0),col:"#00bb66"},
               ].map(({label,value,col})=>(
                 <div key={label} style={{border:"1px solid #1a3320",borderRadius:3,padding:"8px 14px",background:"#090f0b",minWidth:0}}>
-                  <div className="intel-stat-label" style={{fontSize:9,color:"#3a5040",letterSpacing:2,marginBottom:3}}>{label}</div>
+                  <div className="intel-stat-label" style={{fontSize:11,color:"#86a593",letterSpacing:2,marginBottom:3}}>{label}</div>
                   <div className="intel-stat-value" style={{fontFamily:RAJ,fontSize:22,fontWeight:700,color:col,lineHeight:1}}>{value}</div>
                 </div>
               ))}
@@ -2331,7 +2282,7 @@ export default function OutbreakTracker() {
           <div className="ob-filter-row" style={{display:"flex",gap:6,marginBottom:"1rem"}}>
             {[
               {key:"all",label:"ALL OUTBREAKS"},
-              {key:"conspiracy",label:"⚠ CONSPIRACY FLAGS"},
+              ...(outbreaks.some(o=>o.has_conspiracy)?[{key:"conspiracy",label:"⚠ CONSPIRACY FLAGS"}]:[]),
               {key:"high",label:"🔴 HIGH/CRITICAL RISK"},
             ].map(f=>(
               <button key={f.key} onClick={()=>setFilter(f.key as typeof filter)}
@@ -2390,9 +2341,9 @@ export default function OutbreakTracker() {
                       border: "1px solid #1a3320",
                       borderRadius: 3,
                       padding: "8px 12px",
-                      color: "#5a8068",
+                      color: "#8fb09c",
                       fontFamily: FONT,
-                      fontSize: 10,
+                      fontSize: 11,
                       letterSpacing: 2,
                       cursor: "pointer",
                       textAlign: "left",
@@ -2403,7 +2354,7 @@ export default function OutbreakTracker() {
                   >
                     <span style={{ color: "#00ff88", fontSize: 11 }}>{mapOpen ? "▼" : "▶"}</span>
                     {mapOpen ? "HIDE MAP" : "◈ SHOW OUTBREAK MAP"}
-                    <span style={{ marginLeft: "auto", fontSize: 9, color: "#3a5040" }}>
+                    <span style={{ marginLeft: "auto", fontSize: 11, color: "#86a593" }}>
                       {selected ? selected.disease : `${mapOutbreaks.length} active`}
                     </span>
                   </button>
