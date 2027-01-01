@@ -12,20 +12,20 @@ const SITE_URL = getSiteUrl();
 
 const STATIC_ROUTES: MetadataRoute.Sitemap = [
   ...["/ai", "/topics", "/data", "/about", ...TOPICS.map(t => `/topics/${t.slug}`)].map(path => ({ url: `${SITE_URL}${path}`, changeFrequency: "weekly" as const, priority: 0.7 })),
-  { url: SITE_URL, lastModified: new Date(), changeFrequency: "hourly", priority: 1.0 },
-  { url: `${SITE_URL}/uap`, lastModified: new Date(), changeFrequency: "daily", priority: 0.9 },
+  { url: SITE_URL, changeFrequency: "hourly", priority: 1.0 },
+  { url: `${SITE_URL}/uap`, changeFrequency: "daily", priority: 0.9 },
   ...(SHOW_COMMUNITY
-    ? [{ url: `${SITE_URL}/community`, lastModified: new Date(), changeFrequency: "hourly" as const, priority: 0.85 }]
+    ? [{ url: `${SITE_URL}/community`, changeFrequency: "hourly" as const, priority: 0.85 }]
     : []),
-  { url: `${SITE_URL}/outbreaks`, lastModified: new Date(), changeFrequency: "daily", priority: 0.8 },
-  { url: `${SITE_URL}/seismic`, lastModified: new Date(), changeFrequency: "hourly", priority: 0.8 },
-  { url: `${SITE_URL}/storms`, lastModified: new Date(), changeFrequency: "hourly", priority: 0.8 },
-  { url: `${SITE_URL}/insider-radar`, lastModified: new Date(), changeFrequency: "daily", priority: 0.85 },
-  { url: `${SITE_URL}/search`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.6 },
-  { url: `${SITE_URL}/guide`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.4 },
-  { url: `${SITE_URL}/toolkit`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.45 },
-  { url: `${SITE_URL}/documents`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.75 },
-  { url: `${SITE_URL}/faq`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.3 },
+  { url: `${SITE_URL}/outbreaks`, changeFrequency: "daily", priority: 0.8 },
+  { url: `${SITE_URL}/seismic`, changeFrequency: "hourly", priority: 0.8 },
+  { url: `${SITE_URL}/storms`, changeFrequency: "hourly", priority: 0.8 },
+  { url: `${SITE_URL}/insider-radar`, changeFrequency: "daily", priority: 0.85 },
+  { url: `${SITE_URL}/search`, changeFrequency: "weekly", priority: 0.6 },
+  { url: `${SITE_URL}/guide`, changeFrequency: "monthly", priority: 0.4 },
+  { url: `${SITE_URL}/toolkit`, changeFrequency: "monthly", priority: 0.45 },
+  { url: `${SITE_URL}/documents`, changeFrequency: "weekly", priority: 0.75 },
+  { url: `${SITE_URL}/faq`, changeFrequency: "monthly", priority: 0.3 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -66,7 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Blog index
   const blogIndex: MetadataRoute.Sitemap = [
-    { url: `${SITE_URL}/blog`, lastModified: new Date(), changeFrequency: "daily" as const, priority: 0.85 },
+    { url: `${SITE_URL}/blog`, changeFrequency: "daily" as const, priority: 0.85 },
   ];
 
   return [...STATIC_ROUTES, ...blogIndex, ...blogRoutes, ...articleRoutes];
