@@ -18,6 +18,7 @@ const NAV_LINKS = [
   { href: "/insider-radar", label: "Insider Radar", tone: "amber" },
   { href: "/blog", label: "Analysis", tone: "purple" },
   { href: "/ai", label: "AI & Tech", tone: "cyan" },
+  { href: "/dossiers", label: "Dossiers", tone: "amber" },
   { href: "/documents", label: "Declassified", tone: "amber" },
   { href: "/toolkit", label: "Toolkit", tone: "green" },
   { href: "/topics", label: "Topics", tone: "green" },

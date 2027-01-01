@@ -4,6 +4,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { canonicalArticleSlug } from "@/lib/articleRedirects";
 import GeneratedArticleReader from "@/components/GeneratedArticleReader";
 import { voteTheoriesFromOracleJson } from "@/lib/oracleVoteTheories";
+import { dossiersForArticle } from "@/lib/dossiers";
 import {
   blogArticleOgImageUrl,
   buildArticleJsonLd,
@@ -190,6 +191,7 @@ export default async function BlogArticlePage({
         slug={slug}
         markdown={markdown}
         sources={sources}
+        dossiers={dossiersForArticle(slug)}
         initialChatOpen={initialChatOpen}
         voteTheories={voteTheories}
         mode={article.mode}

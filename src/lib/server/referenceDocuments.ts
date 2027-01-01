@@ -47,7 +47,8 @@ export function documentIndexParams(filters: Partial<DocumentIndexFilters>): str
 
 function admin() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_KEY;
+  // The index is public to read, so staging, which has no service key, can use the anon key.
+  const key = process.env.SUPABASE_SERVICE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   return url && key ? createClient(url, key) : null;
 }
 

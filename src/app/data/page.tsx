@@ -5,6 +5,7 @@ import { getSiteUrl } from "@/lib/siteUrl";
 import "@/app/publication-pages.css";
 export const metadata: Metadata = { title: "Data & public records", description: "Explore the source material with UAP records, seismic observations, outbreak reports and public spending tools.", alternates: { canonical: `${getSiteUrl()}/data` } };
 const TOOLS = [
+  { href:"/dossiers", title:"Dossiers", label:"Subject files", description:"Sourced files on documented programs and cases: what is established, what is not, a timeline and the key records." },
   { href:"/uap", title:"UAP files", label:"Witness reports & records", description:"Browse sightings and their reported context. A submitted observation is a report to examine, not confirmation of its explanation." },
   { href:"/seismic", title:"Seismic monitor", label:"Earthquake observations", description:"Explore earthquake records with the location, time and magnitude supplied by their data sources." },
   { href:"/storms", title:"Storm monitor", label:"Hurricanes & tornadoes", description:"Follow tropical cyclones worldwide with their track and wind speed, and tornado alerts and reports in the United States." },
