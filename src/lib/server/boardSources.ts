@@ -1,3 +1,4 @@
+import { isBlockedPage } from "@/lib/blockedPage";
 import type { BraveResult } from "@/lib/braveSearch";
 import { canonicalSourceUrl } from "@/lib/editorialQuality";
 import { headlineWords } from "@/lib/headline";
@@ -50,7 +51,7 @@ async function readSourcePage(url: string): Promise<SourcePage | null> {
     }
     const html = await readStart(res);
     const title = metaContent(html, "og:title") ?? htmlToText(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "");
-    if (!title || /just a moment|access denied|verify you are human|robot check|attention required|not found/i.test(title)) return null;
+    if (!title || isBlockedPage(title) || /not found/i.test(title)) return null;
     const firstParagraph = () => [...html.matchAll(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/gi)].map((p) => htmlToText(p[1])).find((text) => countWords(text) >= 12);
     const description = metaContent(html, "og:description") ?? metaContent(html, "description") ?? firstParagraph() ?? "";
     return { url, title: title.slice(0, 200), description: description.replace(/\s+/g, " ").slice(0, 300) };

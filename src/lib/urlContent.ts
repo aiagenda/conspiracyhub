@@ -4,6 +4,7 @@
  * On 403/paywall: tries Firecrawl/Jina (optional keys), then Brave mirror search.
  */
 
+import { isBlockedPage } from "@/lib/blockedPage";
 import { searchBrave } from "@/lib/braveSearch";
 
 const UA = "Mozilla/5.0 (compatible; TheTheorist/1.0; +https://the-theorist.com)";
@@ -374,7 +375,7 @@ async function fetchViaBraveMirror(blockedUrl: string): Promise<{ title: string;
       const contentType = (res.headers.get("content-type") || "").toLowerCase();
       if (contentType.includes("application/pdf")) continue;
       const parsed = parseHtmlArticle(await res.text());
-      if (parsed.text.length >= 400) {
+      if (parsed.text.length >= 400 && !isBlockedPage(parsed.title, parsed.text)) {
         return { title: hit.title || parsed.title, text: parsed.text };
       }
     } catch {
@@ -387,10 +388,10 @@ async function fetchViaBraveMirror(blockedUrl: string): Promise<{ title: string;
 
 async function fetchWithReaderFallbacks(url: string): Promise<{ title: string; text: string } | null> {
   const firecrawl = await fetchFirecrawlMarkdown(url);
-  if (firecrawl) return firecrawl;
+  if (firecrawl && !isBlockedPage(firecrawl.title, firecrawl.text)) return firecrawl;
 
   const jina = await fetchJinaReaderMarkdown(url);
-  if (jina) return jina;
+  if (jina && !isBlockedPage(jina.title, jina.text)) return jina;
 
   return fetchViaBraveMirror(url);
 }
@@ -424,6 +425,11 @@ async function scrapeGenericHtml(url: string): Promise<{ title: string; text: st
   }
 
   const parsed = parseHtmlArticle(await res.text());
+  if (isBlockedPage(parsed.title, parsed.text)) {
+    const fallback = await fetchWithReaderFallbacks(url);
+    if (!fallback) throw new Error("The site answered with a bot check instead of the article. Paste the article text");
+    return { ...fallback, source: "html" };
+  }
   return { ...parsed, source: "html" };
 }
 

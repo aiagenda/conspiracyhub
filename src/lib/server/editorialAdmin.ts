@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isBlockedPage } from "@/lib/blockedPage";
 import { canonicalSourceUrl, articleCitationUrls } from "@/lib/editorialQuality";
 
 export type EditorialRow = {
@@ -25,6 +26,7 @@ export function manualReviewIssues(article: EditorialRow, options?: { minimumDom
       : "Cite specific sources from at least two independent domains in the article.");
   }
   if (sources.some((url) => new URL(url).pathname === "/")) issues.push("Use the specific source page, not a publisher homepage.");
+  if ((article.sources ?? []).some((source) => isBlockedPage(source.title ?? ""))) issues.push("A source is a bot check page, not an article. Paste the article text and write the piece again.");
   if (article.source_published_at && Date.parse(article.source_published_at) > Date.now() + 86400000) issues.push("The source publication date is in the future.");
   return issues;
 }
