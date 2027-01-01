@@ -1,3 +1,4 @@
+import { isBlockedPage } from "@/lib/blockedPage";
 import { extractStory, htmlToText, metaContent } from "@/lib/server/articleText";
 import { fetchPublicSource } from "@/lib/server/sourceFetch";
 import { fetchRedditArticleBody } from "@/lib/server/redditPostBody";
@@ -44,7 +45,7 @@ async function fetchGenericHtml(url: string, about: string): Promise<{ text: str
     }
     const fullHtml = await res.text();
     const pageTitle = htmlToText(fullHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "");
-    if (/just a moment|access denied|verify you are human|robot check|attention required/i.test(pageTitle)) return { text: "", html: "", ogImage: null };
+    if (isBlockedPage(pageTitle)) return { text: "", html: "", ogImage: null };
     const publishedRaw = fullHtml.match(/<meta[^>]+(?:property|name)=["'](?:article:published_time|datePublished|pubdate)["'][^>]+content=["']([^"']+)/i)?.[1]
       ?? fullHtml.match(/"datePublished"\s*:\s*"([^"\n]+)"/i)?.[1];
     const publishedAt = publishedRaw && Number.isFinite(Date.parse(publishedRaw)) ? new Date(publishedRaw).toISOString() : undefined;
