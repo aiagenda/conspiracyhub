@@ -40,6 +40,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { data: articles } = await supabase
     .from("news_items")
     .select("id, published_at, image")
+    // Only our own reading pages. The rest are short extracts of a publisher's story.
+    .eq("rewrite_status", "ready")
     .order("published_at", { ascending: false })
     .limit(5000);
 

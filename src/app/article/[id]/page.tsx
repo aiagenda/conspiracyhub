@@ -43,6 +43,8 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: canonicalUrl },
+    // Without a rewrite the page is a short extract that points to the publisher.
+    ...(news.rewrite_status === "ready" ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       type: "article",
       url: canonicalUrl,
