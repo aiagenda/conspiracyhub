@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import SiteNav from "@/components/SiteNav";
 import StormMap, { type MapItem } from "@/components/StormMap";
+import StormNews from "@/components/StormNews";
 import { pageContentShellStyle } from "@/lib/pageShell";
 import { cycloneColor, cycloneLabel, efColor, type Cyclone, type LngLat, type StormsPayload, type TornadoAlert, type TornadoReport } from "@/lib/storms";
 import styles from "./StormTracker.module.css";
@@ -25,15 +26,18 @@ const middle = (ring: LngLat[]): LngLat => [ring.reduce((sum, p) => sum + p[0], 
 
 type Entry = { id: string; badge: string; color: string; title: string; meta: string; live: boolean; map: MapItem | null; detail: ReactNode };
 
-function Detail({ color, title, tag, rows, note, url, source }: {
-  color: string; title: string; tag: string; rows: Array<[string, string] | null>; note?: string; url: string; source: string;
+function Detail({ id, about, color, title, tag, rows, note, url, source }: {
+  id: string; about: string; color: string; title: string; tag: string; rows: Array<[string, string] | null>; note?: string; url: string; source: string;
 }) {
   return (
-    <section className={styles.detail} style={{ borderColor: color }} aria-live="polite">
-      <h2>{title} <span style={{ color, borderColor: color }}>{tag}</span></h2>
-      <dl>{rows.map((row) => row && <div key={row[0]}><dt>{row[0]}</dt><dd>{row[1]}</dd></div>)}</dl>
-      {note ? <p>{note}</p> : null}
-      <a href={url} target="_blank" rel="noreferrer">{source} ↗</a>
+    <section className={styles.detail} style={{ borderColor: color }}>
+      <div aria-live="polite">
+        <h2>{title} <span style={{ color, borderColor: color }}>{tag}</span></h2>
+        <dl>{rows.map((row) => row && <div key={row[0]}><dt>{row[0]}</dt><dd>{row[1]}</dd></div>)}</dl>
+        {note ? <p>{note}</p> : null}
+        <a href={url} target="_blank" rel="noreferrer">{source} ↗</a>
+      </div>
+      <StormNews key={id} id={id} about={about} />
     </section>
   );
 }
@@ -47,7 +51,7 @@ function cycloneEntry(c: Cyclone, now: number): Entry {
     meta: `${label} · ${c.active ? "active now" : `ended ${ago(c.to, now)}`}`,
     map: { id: c.id, label: c.name, color, size: 5 + c.maxWindKmh / 60, at: [c.lng, c.lat], live: c.active, lines: c.track, area: [] },
     detail: <Detail
-      color={color} title={c.name} tag={c.active ? "ACTIVE" : "ENDED"} url={c.url} source={c.now ? "NHC advisory" : "GDACS report"}
+      id={c.id} about={c.name} color={color} title={c.name} tag={c.active ? "ACTIVE" : "ENDED"} url={c.url} source={c.now ? "NHC advisory" : "GDACS report"}
       rows={[
         ["Highest wind", `${c.maxWindKmh} km/h (${label})`],
         c.now && ["Wind now", `${c.now.windKmh} km/h${c.now.pressureHpa ? `, ${c.now.pressureHpa} hPa` : ""}`],
@@ -67,7 +71,7 @@ function alertEntry(a: TornadoAlert): Entry {
     id: a.id, color, live: true, title: a.area, badge: a.kind === "warning" ? "WARN" : "WATCH",
     meta: `${a.detection ? `${a.detection} · ` : ""}until ${moment(a.endsAt)}`,
     map: a.polygon.length ? { id: a.id, label: `${tag}: ${a.area}`, color, size: 5, at: middle(a.polygon), live: true, lines: [], area: a.polygon } : null,
-    detail: <Detail color={color} title={a.area} tag={tag} note={a.headline} url={a.url} source="weather.gov"
+    detail: <Detail id={a.id} about={`tornadoes near ${a.area.split(";")[0]}`} color={color} title={a.area} tag={tag} note={a.headline} url={a.url} source="weather.gov"
       rows={[["Issued", moment(a.sentAt)], ["Until", moment(a.endsAt)], a.detection ? ["Basis", a.detection] : null]} />,
   };
 }
@@ -79,7 +83,7 @@ function reportEntry(r: TornadoReport, now: number): Entry {
     id: r.id, color, live: false, title: r.place, badge: r.ef === null ? "–" : `EF${r.ef}`,
     meta: `${rating} · ${ago(r.time, now)}`,
     map: { id: r.id, label: `${r.place} (${rating})`, color, size: 4 + (r.ef ?? 0) * 1.5, at: [r.lng, r.lat], live: false, lines: [], area: [] },
-    detail: <Detail color={color} title={r.place} tag={r.ef === null ? "REPORT" : `EF${r.ef}`} note={r.note} url={r.url} source="SPC report"
+    detail: <Detail id={r.id} about={`tornadoes in ${r.place.split(", ").slice(1).join(", ")}`} color={color} title={r.place} tag={r.ef === null ? "REPORT" : `EF${r.ef}`} note={r.note} url={r.url} source="SPC report"
       rows={[["Reported", moment(r.time)], ["Rating", rating]]} />,
   };
 }
@@ -101,6 +105,7 @@ export default function StormTracker({ initialTab }: { initialTab: Tab }) {
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
+  const chosen = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -145,8 +150,14 @@ export default function StormTracker({ initialTab }: { initialTab: Tab }) {
     window.history.replaceState(null, "", next === "tornadoes" ? "/storms?tab=tornadoes" : "/storms");
   }
 
+  function pickFromList(id: string) {
+    setPicked(id);
+    // On a narrow screen the chosen storm is above the list, out of sight.
+    if (window.matchMedia("(max-width: 900px)").matches) chosen.current?.scrollIntoView();
+  }
+
   const row = (e: Entry) => (
-    <button key={e.id} type="button" className={styles.row} aria-pressed={selected?.id === e.id} onClick={() => setPicked(e.id)}>
+    <button key={e.id} type="button" className={styles.row} aria-pressed={selected?.id === e.id} onClick={() => pickFromList(e.id)}>
       <span className={styles.badge} style={{ color: e.color, borderColor: `${e.color}66`, background: `${e.color}1a` }}>{e.badge}</span>
       <span className={styles.rowText}><strong>{e.title}</strong><small>{e.meta}</small></span>
     </button>
@@ -177,7 +188,7 @@ export default function StormTracker({ initialTab }: { initialTab: Tab }) {
           {silent.length ? <p className={styles.problem} role="alert">No full answer from: {silent.map((f) => f.label).join(", ")}. The list may be incomplete.</p> : null}
 
           <div className={styles.grid2}>
-            <div className={styles.left}>
+            <div ref={chosen} className={styles.left}>
               <StormMap key={tab} view={tab === "cyclones" ? "world" : "usa"} items={entries.flatMap((e) => e.map ?? [])} selectedId={selected?.id ?? null} onSelect={setPicked} />
               {selected?.detail}
             </div>
@@ -197,7 +208,7 @@ export default function StormTracker({ initialTab }: { initialTab: Tab }) {
             <a href="https://www.gdacs.org/" target="_blank" rel="noreferrer">GDACS</a>,{" "}
             <a href="https://www.nhc.noaa.gov/" target="_blank" rel="noreferrer">National Hurricane Center</a>,{" "}
             <a href="https://www.weather.gov/" target="_blank" rel="noreferrer">National Weather Service</a>,{" "}
-            <a href="https://www.spc.noaa.gov/" target="_blank" rel="noreferrer">Storm Prediction Center</a>.
+            <a href="https://www.spc.noaa.gov/" target="_blank" rel="noreferrer">Storm Prediction Center</a>. News headlines: <a href="https://news.google.com/" target="_blank" rel="noreferrer">Google News</a>.
           </p>
         </main>
       </div>
