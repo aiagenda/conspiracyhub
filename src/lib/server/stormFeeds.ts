@@ -125,7 +125,7 @@ export function parseReports(csv: string, date: string): TornadoReport[] {
     return [{
       id: `${date}-${i}`,
       time: new Date(Number(time) < 1200 ? start + DAY : start).toISOString(),
-      place: `${location}, ${county} County, ${state}`,
+      place: `${location}, ${county} ${state === "LA" ? "Parish" : "County"}, ${state}`,
       ef: ef ? Number(ef) : null,
       lat: Number(lat),
       lng: Number(lng),

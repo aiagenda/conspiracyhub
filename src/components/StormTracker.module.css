@@ -20,7 +20,7 @@
 .left { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 
 .map { position: relative; }
-.map svg { display: block; width: 100%; background: #030806; border: 1px solid #1a3320; border-radius: 4px; touch-action: pan-x pan-y; }
+.map svg { display: block; width: 100%; aspect-ratio: 100 / 62; min-height: 220px; max-height: 420px; background: #030806; border: 1px solid #1a3320; border-radius: 4px; touch-action: pan-x pan-y; }
 .grid { fill: none; stroke: #0d2712; }
 .land { fill: #0f2113; stroke: #2a4d32; }
 .storm { cursor: pointer; }
@@ -31,14 +31,21 @@
 .zoom button { width: 32px; height: 32px; border: 1px solid #24452c; border-radius: 3px; background: rgba(9, 15, 11, 0.9); color: #9dbfa9; font-size: 16px; cursor: pointer; }
 .zoom button:hover { border-color: var(--storm); color: var(--storm); }
 
-.detail { border: 1px solid; border-radius: 4px; background: #090f0b; padding: 14px 16px; }
+.detail { border: 1px solid; border-radius: 4px; background: #090f0b; padding: 14px 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px 28px; align-items: start; }
 .detail h2 { font: 700 19px/1.35 var(--font-raj), sans-serif; color: #e8ffe8; margin: 0 0 10px; }
 .detail h2 span { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 11px; letter-spacing: 1px; border: 1px solid; border-radius: 2px; padding: 1px 7px; }
-.detail dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 18px; margin: 0; }
+.detail dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px 18px; margin: 0; }
 .detail dt { font-size: 11px; color: #7aaa8a; }
 .detail dd { margin: 2px 0 0; font-size: 13px; line-height: 1.4; color: #d9f0df; overflow-wrap: anywhere; }
 .detail p { font-size: 13px; line-height: 1.6; color: #b4d1be; margin: 12px 0 0; overflow-wrap: anywhere; }
-.detail > a { display: inline-block; margin-top: 12px; font-size: 13px; color: var(--storm); }
+.detail > div > a { display: inline-block; margin-top: 12px; font-size: 13px; color: var(--storm); }
+
+.news h3 { font: 700 14px/1.4 var(--font-raj), sans-serif; color: #9dbfa9; margin: 0 0 8px; }
+.news p { margin: 0; }
+.news ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.news li a { font-size: 13px; line-height: 1.45; color: #d9f0df; text-decoration: none; overflow-wrap: anywhere; }
+.news li a:hover { color: var(--storm); text-decoration: underline; }
+.news li small { display: block; font-size: 11px; color: #8fb8a0; margin-top: 2px; }
 
 .list { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .list h2 { font: 700 13px var(--font-raj), sans-serif; color: #9dbfa9; margin: 0 0 2px; }

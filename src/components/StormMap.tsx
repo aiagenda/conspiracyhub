@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
 import * as topojson from "topojson-client";
 import type { LngLat } from "@/lib/storms";
@@ -31,7 +31,7 @@ export default function StormMap({ view, items, selectedId, onSelect }: {
   const svgRef = useRef<SVGSVGElement>(null);
   const zoomRef = useRef<d3.ZoomBehavior<SVGSVGElement, unknown> | null>(null);
   const [land, setLand] = useState<GeoJSON.FeatureCollection | null>(null);
-  const [width, setWidth] = useState(0);
+  const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [transform, setTransform] = useState(d3.zoomIdentity);
 
   useEffect(() => {
@@ -44,11 +44,19 @@ export default function StormMap({ view, items, selectedId, onSelect }: {
     return () => abort.abort();
   }, [view]);
 
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const measure = () => setSize({ width: svg.clientWidth, height: svg.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(svg);
     // The wheel and a single finger scroll the page; the buttons, ctrl + wheel and pinch zoom.
     const zoom = d3.zoom<SVGSVGElement, unknown>()
       .scaleExtent([1, 12])
@@ -56,12 +64,10 @@ export default function StormMap({ view, items, selectedId, onSelect }: {
       .on("zoom", (event) => setTransform(event.transform));
     zoomRef.current = zoom;
     d3.select(svg).call(zoom).on("dblclick.zoom", null);
-    return () => observer.disconnect();
   }, []);
 
-  const height = Math.round(Math.min(420, Math.max(220, width * 0.62)));
   const { path, project, landPath, grid } = useMemo(() => {
-    const size: [number, number] = [Math.max(width, 280), height];
+    const size: [number, number] = [Math.max(width, 1), Math.max(height, 1)];
     // Turned so the map's edge falls on Africa, where no storm track gets cut in two.
     const projection = view === "usa"
       // 1300 fills 975 × 610. Not fitted to the land, so the storms show before it has loaded.
@@ -88,7 +94,7 @@ export default function StormMap({ view, items, selectedId, onSelect }: {
 
   return (
     <div className={styles.map}>
-      <svg ref={svgRef} height={height} role="group" aria-label={view === "usa" ? "Map of the United States" : "World map"}>
+      <svg ref={svgRef} role="group" aria-label={view === "usa" ? "Map of the United States" : "World map"}>
         {width > 0 ? (
           <g transform={transform.toString()}>
             <path d={grid} className={styles.grid} strokeWidth={0.4 / k} />

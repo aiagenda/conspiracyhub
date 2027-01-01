@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cycloneLabel } from '../src/lib/storms';
+import { newsSearchFor, pickNews } from '../src/lib/server/stormNews';
 import { loadStorms, mergeHurricaneCenter, parseAlert, parseCyclone, parseReports, parseTrack } from '../src/lib/server/stormFeeds';
 
 const gdacs = { geometry: { type: 'Point', coordinates: [-58, 17] }, properties: { eventid: 7, name: 'Tropical Cyclone GERT-23', iscurrent: 'true', fromdate: '2023-08-19T15:00:00', todate: '2023-08-22T03:00:00', alertlevel: 'Green', country: '', severitydata: { severity: 120.4 }, url: { report: 'https://gdacs.test/7' } } };
@@ -43,4 +44,19 @@ test('a missing report day marks the feed incomplete but keeps the other days', 
   assert.deepEqual(await spc(), [1, false]);
   broken = '';
   assert.deepEqual(await spc(), [1, true]);
+});
+const NOW = Date.parse('2026-12-31T12:00:00Z');
+const feed = (...titles: string[]) => `<rss>${titles.map((t, i) => `<item><title>${t}</title><link>https://news.test/${i}</link><pubDate>Wed, 23 Dec 2026 17:00:00 GMT</pubDate></item>`).join('')}</rss>`;
+const report = { id: 'r', time: '2026-12-23T05:00:00.000Z', place: '3 NW Halltown, Lawrence County, MO', ef: 0, lat: 0, lng: 0, note: '', url: '' };
+test('tornado news: same place first, other counties and states left out', () => {
+  const search = newsSearchFor({ cyclones: [], alerts: [], reports: [report] }, 'r', NOW)!;
+  assert.equal(search.query, 'tornado "Lawrence County" Missouri');
+  assert.deepEqual(pickNews(feed('Tornado damage across the Ozarks - KY3', 'Mayes County tornado destroys buildings - X', 'Tornado hits Arkansas town - X', 'Lawrence County fair opens - X', 'Tornado Warning issued December 22 - X', 'Halltown tornado destroyed two barns - KOAM', 'Halltown tornado destroyed two barns - Yahoo'), search).map((i) => [i.title, i.source]),
+    [['Halltown tornado destroyed two barns', 'KOAM'], ['Tornado damage across the Ozarks', 'KY3']]);
+});
+test('cyclone news must name the storm; numbered and unknown storms are not searched', () => {
+  const storm = (name: string) => ({ cyclones: [{ ...parseCyclone(gdacs), name, from: '2026-12-22T00:00:00Z', to: '2026-12-25T00:00:00Z' }], alerts: [], reports: [] });
+  assert.deepEqual(pickNews(feed('Cyclone Zita nears Tahiti - RNZ', 'Cyclone season outlook - RNZ', 'Miami Hurricanes sign Zita Smith - On3'), newsSearchFor(storm('ZITA'), '7', NOW)!).map((i) => i.title), ['Cyclone Zita nears Tahiti']);
+  for (const name of ['ONE', 'TWENTYTHREE', 'NINETEEN-E', 'TWO-C']) assert.equal(newsSearchFor(storm(name), '7', NOW), null);
+  assert.equal(newsSearchFor(storm('ZITA'), 'anything else', NOW), undefined);
 });

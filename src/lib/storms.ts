@@ -45,6 +45,8 @@ export type TornadoReport = {
   url: string;
 };
 
+export type StormNewsItem = { title: string; source: string; url: string; publishedAt: string };
+
 export type StormsPayload = {
   cyclones: Cyclone[];
   alerts: TornadoAlert[];
