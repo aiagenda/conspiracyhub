@@ -87,7 +87,9 @@ export const metadata: Metadata = {
     site: "@TheTheoristAI",
   },
   alternates: {
-    canonical: SITE_URL,
+    // Each page is its own canonical unless it says otherwise; a fixed address here would
+    // tell search engines that every page below is a copy of the home page.
+    canonical: "./",
   },
 };
 

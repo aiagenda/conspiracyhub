@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import ToolkitPageClient from "@/components/ToolkitPage";
 import { TOOLKIT_ITEM_COUNT } from "@/lib/toolkitCatalog";
+import { getSiteUrl } from "@/lib/siteUrl";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://the-theorist.com";
+const SITE_URL = getSiteUrl();
 
 export const metadata: Metadata = {
   title: "Investigator Toolkit",
