@@ -2,7 +2,7 @@ import { requireAdminRequest } from "@/lib/server/requireAdminSession";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { analyticsExcludedFingerprints } from "@/lib/analyticsExclude";
-import { pageViewsByCountrySince } from "@/lib/adminPageViewCounts";
+import { pageViewsByCountrySince, visitSourcesSince } from "@/lib/adminPageViewCounts";
 import { fetchPostHogAdminStats } from "@/lib/posthogAdminStats";
 
 function admin() {
@@ -151,7 +151,7 @@ export async function GET(req: NextRequest) {
     unique: c.unique_viewers,
   }));
 
-  const posthog = await fetchPostHogAdminStats();
+  const [visitSources, posthog] = await Promise.all([visitSourcesSince(db, since30d), fetchPostHogAdminStats()]);
 
   return NextResponse.json({
     pageViews: {
@@ -184,6 +184,7 @@ export async function GET(req: NextRequest) {
       topPaths: topPathsSorted,
       topRoutes: topRoutesSorted,
       topCountries,
+      visitSources,
     },
     posthog,
   });

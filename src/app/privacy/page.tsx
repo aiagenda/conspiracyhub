@@ -25,7 +25,7 @@ export default function PrivacyPage() {
       <h1 style={{ margin: "0 0 6px", fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em", color: "#e8e8e8" }}>
         Privacy Policy
       </h1>
-      <p style={{ margin: "0 0 40px", fontSize: 12, color: "#444" }}>Last updated: May 2026</p>
+      <p style={{ margin: "0 0 40px", fontSize: 12, color: "#444" }}>Last updated: January 2027</p>
 
       <H>1. Overview</H>
       <P>
@@ -37,8 +37,8 @@ export default function PrivacyPage() {
 
       <H>2. Information We Collect</H>
       <P>
-        <strong style={{ color: "#bbb" }}>Usage data.</strong> We collect anonymised page-view events (URL path and a
-        one-way hashed, non-identifiable fingerprint of your IP address). This data is used
+        <strong style={{ color: "#bbb" }}>Usage data.</strong> We collect anonymised page-view events (URL path, the name of the
+        website you came from, your country and region, device type and a one-way hashed fingerprint of your IP address). This data is used
         solely for aggregate analytics and is automatically deleted after 60 days.
       </P>
       <P>

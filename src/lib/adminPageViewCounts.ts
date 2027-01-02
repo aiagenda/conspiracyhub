@@ -34,6 +34,24 @@ export async function pageViewsByCountrySince(
   );
 }
 
+/** Where visits started since `sinceAt`; pages opened later in a visit are left out (RPC). */
+export async function visitSourcesSince(db: SupabaseClient, sinceAt: string): Promise<Array<{ source: string; views: number; unique: number }>> {
+  const exclude = analyticsExcludedFingerprints();
+  const { data, error } = await db.rpc("admin_page_views_by_referrer", {
+    since_at: sinceAt,
+    exclude_fingerprints: exclude.length > 0 ? exclude : null,
+    row_limit: 20,
+  });
+  if (error) {
+    console.warn("[admin_page_views_by_referrer]", error.message);
+    return [];
+  }
+  return ((data ?? []) as { referrer_host: string; view_count: number | string; unique_viewers: number | string }[])
+    // "(direct)" is the function's word for an empty field: views from before sources were recorded.
+    .filter((row) => row.referrer_host !== "internal" && row.referrer_host !== "(direct)")
+    .map((row) => ({ source: row.referrer_host, views: Number(row.view_count), unique: Number(row.unique_viewers) }));
+}
+
 /** Per-path hits + distinct fingerprints from page_views (RPC); respects ANALYTICS_EXCLUDE_* fingerprints. */
 export async function pageViewStatsByPaths(
   db: SupabaseClient,
