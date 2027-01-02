@@ -53,6 +53,7 @@ interface Stats {
     topPaths: { path: string; count: number }[];
     topRoutes: { route: string; total: number; errors: number }[];
     topCountries: { country: string; views: number; unique: number }[];
+    visitSources?: { source: string; views: number; unique: number }[];
   };
   posthog?: PostHogAdminStats;
 }
@@ -1694,6 +1695,17 @@ function AdminConsole() {
                       }))}
                     />
                   </TableShell>
+                  <TableShell title="Where visits start (30 days)">
+                    <RankBars
+                      empty="No visit sources recorded yet"
+                      rows={(stats.charts.visitSources ?? []).map((v) => ({
+                        key: v.source,
+                        label: v.source === "direct" ? "Direct or unknown" : v.source,
+                        count: v.views,
+                        hint: `${v.views} visits · ${v.unique} people`,
+                      }))}
+                    />
+                  </TableShell>
                 </div>
 
                 <details className="rounded-2xl border px-4 py-3" style={{ background: "#080c09", borderColor: "#1a2a22" }}>
@@ -2665,7 +2677,7 @@ function AdminConsole() {
                   Tables in use
                 </p>
                 <ul className="list-inside list-disc space-y-1">
-                  <li><code className="text-[var(--green-dim)]">page_views</code> — path + IP-derived fingerprint; omit via env or browser opt-out in Traffic</li>
+                  <li><code className="text-[var(--green-dim)]">page_views</code> — path, referring site, device type + IP-derived fingerprint; omit via env or browser opt-out in Traffic</li>
                   <li><code className="text-[var(--green-dim)]">api_request_logs</code> — optional per-route metrics</li>
                   <li><code className="text-[var(--green-dim)]">contact_messages</code> — form submissions</li>
                   <li><code className="text-[var(--green-dim)]">news_items</code> — feed index count</li>
